@@ -86,6 +86,13 @@
             background: linear-gradient(135deg, #f59e0b, #eab308);
             color: #0f172a;
         }
+        .btn-danger {
+            background: rgba(225, 29, 72, 0.2);
+            color: #fda4af;
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            padding: 5px 10px;
+            font-size: 12px;
+        }
         main {
             position: relative;
             z-index: 5;
@@ -232,7 +239,7 @@
             padding: 24px;
             box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7);
         }
-        .modal-card.wide { max-width: 620px; max-height: 90vh; overflow-y: auto; }
+        .modal-card.wide { max-width: 640px; max-height: 92vh; overflow-y: auto; }
         .close-btn {
             position: absolute;
             top: 14px;
@@ -257,6 +264,46 @@
             outline: none;
         }
         .input:focus { border-color: #f59e0b; }
+        .label {
+            display: block;
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 5px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        @media (max-width: 520px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin: 12px 0 14px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #1e293b;
+            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: #f59e0b;
+            color: #0f172a;
+            border-color: #f59e0b;
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
         .error-text {
             color: #fb7185;
             font-size: 12px;
@@ -306,15 +353,15 @@
             font-weight: 700;
             color: #451a03;
         }
-        .search-list {
-            margin-top: 12px;
+        .search-list, .manage-list {
+            margin-top: 10px;
             max-height: 240px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
-        .search-item {
+        .search-item, .manage-item {
             width: 100%;
             display: flex;
             align-items: center;
@@ -324,13 +371,18 @@
             background: #1e293b;
             border: 1px solid #334155;
             color: #fef3c7;
-            cursor: pointer;
             font-size: 14px;
+        }
+        .search-item { cursor: pointer; }
+        .code-section {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #334155;
         }
         textarea.code-out {
             width: 100%;
-            min-height: 180px;
-            margin-top: 10px;
+            min-height: 110px;
+            margin-top: 8px;
             padding: 10px;
             border-radius: 10px;
             background: #020617;
@@ -402,7 +454,7 @@
                 <path d="M200 185 C155 240,95 295,65 335 C130 350,270 350,335 335 C305 295,245 240,200 185Z" fill="url(#t2)"/>
                 <path d="M200 120 C165 170,118 215,92 252 C145 265,255 265,308 252 C282 215,235 170,200 120Z" fill="url(#t1)"/>
                 <path d="M200 58 C175 100,142 140,122 172 C162 182,238 182,278 172 C258 140,225 100,200 58Z" fill="url(#t2)"/>
-                <!-- 은은한 웜화이트 전구 (차분하게) -->
+                <!-- 은은한 웜화이트 전구 -->
                 <g>
                     <circle class="warm-light" cx="172" cy="132" r="2.8" fill="#fef9c3"/>
                     <circle class="warm-light" cx="228" cy="144" r="2.6" fill="#fef9c3"/>
@@ -430,7 +482,7 @@
 
         <div id="empty-notice" class="empty-notice">
             아직 암호화된 편지가 등록되지 않았습니다.<br>
-            우측 상단 <strong>[편지 관리]</strong>(초기 비밀번호: 0000)에서 기존 링크를 변환해 넣어주세요.
+            우측 상단 <strong>[편지 관리]</strong>에서 편지를 추가해 주세요.
         </div>
     </main>
 
@@ -474,24 +526,81 @@
         </div>
     </div>
 
-    <!-- 관리자(암호화 변환 도구) 모달 -->
+    <!-- 편지 관리 모달 -->
     <div id="modal-admin" class="modal-bg">
         <div class="modal-card wide">
             <button class="close-btn" type="button">×</button>
-            <h2 style="font-size:18px; color:#fde68a; margin-bottom:6px;">기존 링크 AES 암호화 변환 도구</h2>
-            <p style="font-size:12px; color:#cbd5e1; line-height:1.6; margin-bottom:12px;">
-                아까 복사해 두신 긴 <code>#data=...</code> 링크를 아래에 붙여넣고 버튼을 누르면,<br>
-                각 편지를 <strong>해당 받는 사람의 비밀번호로 실제 AES-GCM 암호화</strong>해서 GitHub에 붙여넣을 코드를 만들어 드립니다.
+            <h2 style="font-size:18px; color:#fde68a; margin-bottom:4px;">편지 관리</h2>
+            <p style="font-size:12px; color:#94a3b8;">
+                편지를 추가·삭제한 뒤, 맨 아래 <strong>[최신 코드 복사]</strong>를 눌러 GitHub <code>index.html</code>의 <code>const ENCRYPTED_LETTERS = [...];</code> 줄에 붙여넣으면 영구 저장됩니다.
             </p>
-            <textarea id="migrate-input" class="input" rows="4" placeholder="https://jooyerin216-hue.github.io/Christmas-tree/#data=... 전체 링크를 붙여넣으세요"></textarea>
-            <div style="display:flex; gap:8px; margin-top:10px;">
-                <button id="btn-encrypt" class="btn btn-gold" type="button">암호화 코드 생성하기</button>
-                <button id="btn-copy-code" class="btn btn-dark" type="button">생성된 코드 복사</button>
+
+            <div class="tabs">
+                <button type="button" class="tab-btn active" data-tab="tab-add">새 편지 추가</button>
+                <button type="button" class="tab-btn" data-tab="tab-list">편지 목록 (<span id="manage-count">0</span>)</button>
+                <button type="button" class="tab-btn" data-tab="tab-migrate">기존 링크 변환</button>
             </div>
-            <textarea id="migrate-output" class="code-out" readonly placeholder="여기에 암호화된 ENCRYPTED_LETTERS 코드가 생성됩니다."></textarea>
-            <p style="font-size:11px; color:#94a3b8; margin-top:8px;">
-                복사한 코드를 GitHub <code>index.html</code> 안의 <code>const ENCRYPTED_LETTERS = [ ... ];</code> 줄과 교체한 뒤 커밋하세요.
-            </p>
+
+            <!-- 탭 1: 새 편지 추가 -->
+            <div id="tab-add" class="tab-panel active">
+                <form id="add-letter-form">
+                    <div class="form-grid">
+                        <div>
+                            <label class="label" for="add-to">받는 사람 이름</label>
+                            <input id="add-to" class="input" placeholder="예: 민지" required>
+                        </div>
+                        <div>
+                            <label class="label" for="add-type">오너먼트 모양</label>
+                            <select id="add-type" class="input">
+                                <option value="ruby">루비 볼</option>
+                                <option value="snow">눈꽃</option>
+                                <option value="bell">황금 종</option>
+                                <option value="gift">선물 상자</option>
+                                <option value="wreath">리스</option>
+                                <option value="star">별</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div>
+                            <label class="label" for="add-pw">편지 비밀번호</label>
+                            <input id="add-pw" class="input" placeholder="받는 사람만 아는 비밀번호" required>
+                        </div>
+                        <div>
+                            <label class="label" for="add-from">보내는 사람</label>
+                            <input id="add-from" class="input" placeholder="예: 예린">
+                        </div>
+                    </div>
+                    <div style="margin-bottom:12px;">
+                        <label class="label" for="add-msg">편지 내용</label>
+                        <textarea id="add-msg" class="input" rows="4" placeholder="따뜻한 편지 내용을 입력하세요" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-gold" style="width:100%;">암호화해서 트리에 추가하기</button>
+                </form>
+            </div>
+
+            <!-- 탭 2: 편지 목록 / 삭제 -->
+            <div id="tab-list" class="tab-panel">
+                <div id="manage-list" class="manage-list"></div>
+            </div>
+
+            <!-- 탭 3: 기존 링크 변환 -->
+            <div id="tab-migrate" class="tab-panel">
+                <p style="font-size:12px; color:#cbd5e1; line-height:1.6; margin-bottom:10px;">
+                    예전 <code>#data=...</code> 링크를 아래에 붙여넣으면 AES-GCM 암호화 코드로 변환합니다.
+                </p>
+                <textarea id="migrate-input" class="input" rows="3" placeholder="https://jooyerin216-hue.github.io/Christmas-tree/#data=... 전체 링크"></textarea>
+                <button id="btn-encrypt" class="btn btn-dark" type="button" style="margin-top:8px;">링크 변환하기</button>
+            </div>
+
+            <!-- 최신 코드 생성/복사 영역 -->
+            <div class="code-section">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                    <span style="font-size:12px; font-weight:700; color:#fde68a;">GitHub 반영용 최신 코드</span>
+                    <button id="btn-copy-code" class="btn btn-gold" type="button" style="padding:6px 12px; font-size:12px;">최신 코드 복사</button>
+                </div>
+                <textarea id="migrate-output" class="code-out" readonly></textarea>
+            </div>
         </div>
     </div>
 
@@ -516,6 +625,7 @@
             wreath: `<svg viewBox="0 0 40 46" width="38" height="44"><line x1="20" y1="0" x2="20" y2="8" stroke="#d4af37" stroke-width="2"/><circle cx="20" cy="26" r="14" fill="none" stroke="#15803d" stroke-width="7"/><circle cx="20" cy="14" r="3" fill="#ef4444"/><circle cx="12" cy="30" r="2.2" fill="#fde047"/><circle cx="28" cy="30" r="2.2" fill="#fde047"/></svg>`,
             star: `<svg viewBox="0 0 40 46" width="38" height="44"><line x1="20" y1="0" x2="20" y2="8" stroke="#d4af37" stroke-width="2"/><polygon points="20,9 24.5,20 36,21 27,29 29.5,40 20,34 10.5,40 13,29 4,21 15.5,20" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/></svg>`
         };
+        const TYPE_NAMES = { ruby: '루비 볼', snow: '눈꽃', bell: '황금 종', gift: '선물 상자', wreath: '리스', star: '별' };
 
         const SLOTS = [
             { top: '31%', left: '50%' }, { top: '42%', left: '38%' }, { top: '42%', left: '62%' },
@@ -525,6 +635,7 @@
         ];
         const PER_PAGE = SLOTS.length;
 
+        let workingLetters = ENCRYPTED_LETTERS.slice();
         let page = 0;
         let selectedItem = null;
 
@@ -605,14 +716,14 @@
             const pag = document.getElementById('pagination');
             layer.innerHTML = '';
 
-            if (ENCRYPTED_LETTERS.length === 0) {
+            if (workingLetters.length === 0) {
                 empty.style.display = 'block';
                 pag.style.display = 'none';
                 return;
             }
             empty.style.display = 'none';
 
-            const totalPages = Math.ceil(ENCRYPTED_LETTERS.length / PER_PAGE);
+            const totalPages = Math.ceil(workingLetters.length / PER_PAGE);
             if (page >= totalPages) page = totalPages - 1;
             if (totalPages > 1) {
                 pag.style.display = 'flex';
@@ -623,7 +734,7 @@
                 pag.style.display = 'none';
             }
 
-            const slice = ENCRYPTED_LETTERS.slice(page * PER_PAGE, (page + 1) * PER_PAGE);
+            const slice = workingLetters.slice(page * PER_PAGE, (page + 1) * PER_PAGE);
             slice.forEach((item, idx) => {
                 const slot = SLOTS[idx];
                 const btn = document.createElement('button');
@@ -642,7 +753,7 @@
 
         document.getElementById('btn-prev').addEventListener('click', () => { if (page > 0) { page--; renderTree(); } });
         document.getElementById('btn-next').addEventListener('click', () => {
-            if (page < Math.ceil(ENCRYPTED_LETTERS.length / PER_PAGE) - 1) { page++; renderTree(); }
+            if (page < Math.ceil(workingLetters.length / PER_PAGE) - 1) { page++; renderTree(); }
         });
 
         // 이름 검색
@@ -654,7 +765,7 @@
         document.getElementById('search-input').addEventListener('input', e => renderSearch(e.target.value.trim()));
         function renderSearch(kw) {
             const box = document.getElementById('search-results');
-            const list = kw ? ENCRYPTED_LETTERS.filter(x => x.to.toLowerCase().includes(kw.toLowerCase())) : ENCRYPTED_LETTERS;
+            const list = kw ? workingLetters.filter(x => x.to.toLowerCase().includes(kw.toLowerCase())) : workingLetters;
             if (list.length === 0) {
                 box.innerHTML = '<div style="font-size:13px; color:#94a3b8; text-align:center; padding:16px;">찾는 이름이 없습니다.</div>';
                 return;
@@ -701,8 +812,84 @@
             }
         });
 
-        // 관리자 변환 도구
-        document.getElementById('btn-admin').addEventListener('click', () => openModal('modal-admin'));
+        // ============================================================
+        // 5. 편지 관리 모달 (추가 / 목록·삭제 / 기존 링크 변환)
+        // ============================================================
+        function syncCodeOutput() {
+            document.getElementById('manage-count').textContent = workingLetters.length;
+            document.getElementById('migrate-output').value = `const ENCRYPTED_LETTERS = ${JSON.stringify(workingLetters)};`;
+        }
+
+        function renderManageList() {
+            const box = document.getElementById('manage-list');
+            document.getElementById('manage-count').textContent = workingLetters.length;
+            if (workingLetters.length === 0) {
+                box.innerHTML = '<div style="font-size:13px; color:#94a3b8; text-align:center; padding:16px;">등록된 편지가 없습니다.</div>';
+                return;
+            }
+            box.innerHTML = '';
+            workingLetters.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'manage-item';
+                row.innerHTML = `
+                    <div>
+                        <strong>${escapeHtml(item.to)}</strong>
+                        <span style="font-size:12px; color:#94a3b8; margin-left:6px;">(${TYPE_NAMES[item.type] || item.type})</span>
+                    </div>
+                    <button type="button" class="btn btn-danger">삭제</button>
+                `;
+                row.querySelector('button').addEventListener('click', () => {
+                    workingLetters.splice(idx, 1);
+                    renderTree();
+                    renderManageList();
+                    syncCodeOutput();
+                    showToast(`'${item.to}' 편지를 삭제했습니다. 최신 코드를 복사해 GitHub에 반영하세요.`);
+                });
+                box.appendChild(row);
+            });
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+                if (btn.dataset.tab === 'tab-list') renderManageList();
+            });
+        });
+
+        document.getElementById('btn-admin').addEventListener('click', () => {
+            renderManageList();
+            syncCodeOutput();
+            openModal('modal-admin');
+        });
+
+        // 새 편지 추가
+        document.getElementById('add-letter-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const to = document.getElementById('add-to').value.trim();
+            const type = document.getElementById('add-type').value;
+            const pw = document.getElementById('add-pw').value.trim();
+            const from = document.getElementById('add-from').value.trim();
+            const msg = document.getElementById('add-msg').value;
+            if (!to || !pw || !msg.trim()) return;
+
+            const payload = await encryptText(JSON.stringify({ msg, from }), pw);
+            workingLetters.push({
+                id: 'letter-' + Date.now(),
+                to,
+                type,
+                data: payload
+            });
+            e.target.reset();
+            renderTree();
+            renderManageList();
+            syncCodeOutput();
+            showToast(`'${to}' 편지가 추가되었습니다! 아래 [최신 코드 복사]를 눌러 GitHub에 저장하세요.`);
+        });
+
+        // 기존 링크 변환
         document.getElementById('btn-encrypt').addEventListener('click', async () => {
             const rawUrl = document.getElementById('migrate-input').value.trim();
             const idx = rawUrl.indexOf('#data=');
@@ -723,19 +910,22 @@
                     const payload = await encryptText(JSON.stringify({ msg: l.msg || '', from: l.from || '' }), pw);
                     encrypted.push({ id: l.id, to: l.to, type: l.type || 'ruby', data: payload });
                 }
-                const out = `const ENCRYPTED_LETTERS = ${JSON.stringify(encrypted)};`;
-                document.getElementById('migrate-output').value = out;
-                showToast(`${encrypted.length}개 편지가 모두 AES 암호화되었습니다!`);
+                workingLetters = encrypted;
+                renderTree();
+                renderManageList();
+                syncCodeOutput();
+                showToast(`${encrypted.length}개 편지가 변환되었습니다!`);
             } catch (err) {
                 console.error(err);
                 showToast('링크 해석에 실패했습니다. 링크가 잘리지 않았는지 확인해 주세요.');
             }
         });
+
         document.getElementById('btn-copy-code').addEventListener('click', async () => {
             const txt = document.getElementById('migrate-output').value;
-            if (!txt) return showToast('먼저 암호화 코드를 생성해 주세요.');
+            if (!txt) return showToast('복사할 코드가 없습니다.');
             await navigator.clipboard.writeText(txt);
-            showToast('암호화 코드가 복사되었습니다!');
+            showToast('최신 ENCRYPTED_LETTERS 코드가 복사되었습니다!');
         });
 
         // 가벼운 눈송이 캔버스
