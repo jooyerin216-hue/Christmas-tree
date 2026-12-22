@@ -871,10 +871,31 @@
             });
         });
 
+        const ADMIN_PW = "0807"; // 원하는 비밀번호로 변경
+
         document.getElementById('btn-admin').addEventListener('click', () => {
-            renderManageList();
-            syncCodeOutput();
-            openModal('modal-admin');
+            document.getElementById('admin-pw-input').value = '';
+            document.getElementById('admin-pw-error').style.display = 'none';
+            openModal('modal-admin-pw');
+            setTimeout(() => document.getElementById('admin-pw-input').focus(), 80);
+        });
+
+        document.getElementById('admin-pw-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('admin-pw-input').value.trim();
+            const err = document.getElementById('admin-pw-error');
+            const card = document.getElementById('admin-pw-card');
+            if (input === ADMIN_PW) {
+                closeAll();
+                renderManageList();
+                syncCodeOutput();
+                openModal('modal-admin');
+            } else {
+                err.style.display = 'block';
+                card.classList.remove('shake');
+                void card.offsetWidth;
+                card.classList.add('shake');
+            }
         });
 
         // 새 편지 추가
