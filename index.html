@@ -1,1821 +1,769 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 연말 비밀 우체국 - 크리스마스 트리 편지함</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-top: #040711;
-      --bg-mid: #0B152C;
-      --bg-bottom: #132544;
-      --champagne: #F7E7CE;
-      --gold-light: #FEF08A;
-      --gold-main: #EAB308;
-      --gold-deep: #B45309;
-      --velvet-red: #991B1B;
-      --paper-cream: #FCF9F2;
-      --paper-line: #E6DCC8;
-      --ink-main: #2C221E;
-      --ink-sub: #6E5D52;
-      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-serif: 'Gowun Batang', Georgia, serif;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      min-height: 100vh;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
-      color: #F8FAFC;
-      overflow-x: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      position: relative;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* 은은한 겨울 달빛 & 오로라 보케 배경 */
-    .ambient-backdrop {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .winter-moon {
-      position: absolute;
-      top: 7%;
-      right: 12%;
-      width: clamp(64px, 12vw, 105px);
-      height: clamp(64px, 12vw, 105px);
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #FFFBEB 0%, #FEF3C7 45%, rgba(253, 230, 138, 0.15) 75%, transparent 100%);
-      box-shadow: 0 0 60px 18px rgba(254, 243, 199, 0.18);
-      opacity: 0.88;
-    }
-
-    .bokeh-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(28px);
-      opacity: 0.25;
-      animation: floatBokeh 9s ease-in-out infinite alternate;
-    }
-
-    @keyframes floatBokeh {
-      0% { transform: translateY(0) scale(1); }
-      100% { transform: translateY(-18px) scale(1.08); }
-    }
-
-    .star-dot {
-      position: absolute;
-      background: #FFFBEB;
-      border-radius: 50%;
-      box-shadow: 0 0 8px rgba(254, 249, 195, 0.9);
-      animation: starTwinkle var(--dur, 3s) ease-in-out infinite alternate;
-    }
-
-    @keyframes starTwinkle {
-      0% { opacity: 0.2; transform: scale(0.75); }
-      100% { opacity: 1; transform: scale(1.25); }
-    }
-
-    /* 눈 내리는 캔버스 */
-    #snowCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    /* 하단 설원 실루엣 */
-    .snow-hills {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 110px;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    /* 상단 헤더 */
-    header {
-      position: relative;
-      z-index: 10;
-      width: 100%;
-      max-width: 760px;
-      padding: 18px 16px 4px;
-      text-align: center;
-    }
-
-    .nav-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid rgba(247, 231, 206, 0.26);
-      background: rgba(11, 21, 44, 0.65);
-      color: var(--champagne);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-      transition: all 0.22s ease;
-    }
-
-    .btn:hover {
-      background: rgba(23, 37, 72, 0.88);
-      border-color: rgba(254, 240, 138, 0.65);
-      transform: translateY(-1px);
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, #FDE68A 0%, #EAB308 55%, #CA8A04 100%);
-      color: #1C1308;
-      border: 1px solid #FEF9C3;
-      font-weight: 700;
-      box-shadow: 0 4px 20px rgba(234, 179, 8, 0.35);
-    }
-
-    .btn-gold:hover {
-      background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%);
-      box-shadow: 0 6px 24px rgba(234, 179, 8, 0.52);
-    }
-
-    .btn-danger {
-      background: rgba(153, 27, 27, 0.28);
-      border-color: rgba(248, 113, 113, 0.45);
-      color: #FECACA;
-    }
-
-    .btn-danger:hover {
-      background: rgba(153, 27, 27, 0.48);
-      border-color: #FCA5A5;
-    }
-
-    .btn-sm {
-      padding: 6px 11px;
-      font-size: 12px;
-      border-radius: 10px;
-    }
-
-    .season-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-serif);
-      font-size: 12px;
-      letter-spacing: 0.16em;
-      color: #FDE68A;
-      background: rgba(253, 230, 138, 0.08);
-      border: 1px solid rgba(253, 230, 138, 0.25);
-      padding: 4px 14px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(25px, 5.5vw, 35px);
-      font-weight: 700;
-      background: linear-gradient(180deg, #FFFFFF 0%, #FEF08A 65%, #F59E0B 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 3px 16px rgba(250, 204, 21, 0.32));
-      margin-bottom: 6px;
-      letter-spacing: -0.02em;
-    }
-
-    .subtitle {
-      font-family: var(--font-serif);
-      font-size: clamp(13.5px, 3.3vw, 15.5px);
-      color: #E2E8F0;
-      opacity: 0.9;
-      line-height: 1.5;
-    }
-
-    /* 메인 트리 무대 */
-    main {
-      position: relative;
-      z-index: 6;
-      width: 100%;
-      max-width: 560px;
-      padding: 0 10px 30px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      flex: 1;
-    }
-
-    .tree-stage {
-      position: relative;
-      width: 100%;
-      max-width: 470px;
-      aspect-ratio: 480 / 590;
-      margin: 0 auto;
-      user-select: none;
-    }
-
-    .tree-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.68));
-    }
-
-    /* 꼭대기 별 회전 & 후광 */
-    .north-star-group {
-      transform-origin: 240px 46px;
-      animation: starPulse 2.8s ease-in-out infinite alternate;
-    }
-
-    @keyframes starPulse {
-      0% { transform: scale(0.95); filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.75)); }
-      100% { transform: scale(1.08); filter: drop-shadow(0 0 26px rgba(254, 249, 195, 1)); }
-    }
-
-    /* 따뜻한 전구 반짝임 */
-    .warm-bulb {
-      animation: warmTwinkle var(--dur, 2s) ease-in-out infinite alternate;
-      animation-delay: var(--delay, 0s);
-    }
-
-    @keyframes warmTwinkle {
-      0% { opacity: 0.3; transform: scale(0.85); }
-      100% { opacity: 1; transform: scale(1.18); }
-    }
-
-    /* 오너먼트 레이어 */
-    .ornaments-layer {
-      position: absolute;
-      inset: 0;
-    }
-
-    .ornament-item {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 4px;
-      z-index: 5;
-      transform-origin: 50% 6%;
-      animation: ornamentSway var(--sway-dur, 3.8s) ease-in-out infinite alternate;
-      animation-delay: var(--sway-delay, 0s);
-      transition: filter 0.22s ease;
-    }
-
-    @keyframes ornamentSway {
-      0% { transform: translate(-50%, -50%) rotate(-2.4deg); }
-      100% { transform: translate(-50%, -50%) rotate(2.4deg); }
-    }
-
-    .ornament-item:hover,
-    .ornament-item:focus-visible {
-      animation-play-state: paused;
-      transform: translate(-50%, -53%) scale(1.15);
-      filter: drop-shadow(0 0 16px rgba(253, 224, 71, 0.75));
-      z-index: 15;
-      outline: none;
-    }
-
-    .ornament-icon {
-      width: clamp(44px, 10.2vw, 54px);
-      height: clamp(44px, 10.2vw, 54px);
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
-    }
-
-    /* 빈티지 골드 테두리 기프트 택 이름표 */
-    .gift-tag {
-      margin-top: 1px;
-      position: relative;
-      background: linear-gradient(180deg, #FFFDF7 0%, #F5EBD6 100%);
-      border: 1.5px solid #D4AF37;
-      color: #3B2314;
-      font-family: var(--font-serif);
-      font-size: clamp(11px, 2.8vw, 12.5px);
-      font-weight: 700;
-      padding: 2px 10px;
-      border-radius: 6px;
-      white-space: nowrap;
-      max-width: 90px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
-      letter-spacing: -0.01em;
-    }
-
-    /* 페이지네이션 */
-    .pagination-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin-top: 6px;
-      z-index: 10;
-    }
-
-    .pagination-bar.hidden {
-      display: none;
-    }
-
-    .page-badge {
-      font-family: var(--font-serif);
-      font-size: 13px;
-      font-weight: 700;
-      color: #FEF08A;
-      background: rgba(11, 21, 44, 0.78);
-      padding: 5px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(253, 224, 71, 0.3);
-    }
-
-    /* 모달 공통 */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 6, 15, 0.82);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-      animation: modalOpen 0.2s ease-out;
-    }
-
-    @keyframes modalOpen {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .glass-modal {
-      background: linear-gradient(165deg, rgba(18, 30, 56, 0.95) 0%, rgba(9, 16, 32, 0.97) 100%);
-      border: 1px solid rgba(253, 230, 138, 0.35);
-      border-radius: 24px;
-      width: 100%;
-      max-width: 420px;
-      padding: 26px 24px;
-      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      position: relative;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .glass-modal.wide {
-      max-width: 580px;
-    }
-
-    .btn-close {
-      position: absolute;
-      top: 15px;
-      right: 15px;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
-      color: #E2E8F0;
-      font-size: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
-    }
-
-    .btn-close:hover {
-      background: rgba(255, 255, 255, 0.2);
-      color: #FFF;
-    }
-
-    .modal-title {
-      font-family: var(--font-serif);
-      font-size: 20px;
-      font-weight: 700;
-      color: #FEF9C3;
-      margin-bottom: 6px;
-    }
-
-    .modal-desc {
-      font-size: 13px;
-      color: #CBD5E1;
-      line-height: 1.5;
-      margin-bottom: 18px;
-    }
-
-    .field-group {
-      margin-bottom: 14px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #FDE68A;
-      margin-bottom: 6px;
-    }
-
-    .field-input,
-    .field-textarea {
-      width: 100%;
-      background: rgba(5, 10, 22, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 12px;
-      padding: 11px 14px;
-      color: #F8FAFC;
-      font-family: var(--font-sans);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .field-input:focus,
-    .field-textarea:focus {
-      border-color: #FACC15;
-      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16);
-    }
-
-    .field-textarea {
-      resize: vertical;
-      min-height: 110px;
-      line-height: 1.65;
-    }
-
-    .shake-anim {
-      animation: shakeX 0.38s ease-in-out;
-    }
-
-    @keyframes shakeX {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-9px); }
-      40%, 80% { transform: translateX(9px); }
-    }
-
-    .error-text {
-      color: #FCA5A5;
-      font-size: 12.5px;
-      margin-top: 6px;
-      min-height: 18px;
-    }
-
-    /* 감성 빈티지 편지지 모달 */
-    .letter-paper {
-      background-color: var(--paper-cream);
-      background-image:
-        radial-gradient(rgba(184, 152, 102, 0.11) 1px, transparent 0),
-        linear-gradient(to bottom, rgba(214, 198, 169, 0.32) 1px, transparent 1px);
-      background-size: 16px 16px, 100% 31px;
-      border: 2px solid #DFD2B8;
-      border-radius: 22px;
-      color: var(--ink-main);
-      width: 100%;
-      max-width: 470px;
-      padding: 32px 26px 26px;
-      position: relative;
-      box-shadow:
-        0 30px 70px rgba(0, 0, 0, 0.85),
-        inset 0 0 0 7px rgba(252, 249, 242, 0.92),
-        inset 0 0 0 8.5px rgba(212, 175, 55, 0.55);
-      max-height: 88vh;
-      overflow-y: auto;
-    }
-
-    .letter-paper .btn-close {
-      background: rgba(44, 34, 30, 0.08);
-      border-color: rgba(44, 34, 30, 0.16);
-      color: var(--ink-main);
-    }
-
-    .letter-paper .btn-close:hover {
-      background: rgba(44, 34, 30, 0.16);
-    }
-
-    .letter-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 1.5px dashed #C7B28E;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-      padding-right: 30px;
-    }
-
-    .letter-recipient {
-      font-family: var(--font-serif);
-      font-size: 22px;
-      font-weight: 700;
-      color: #7F1D1D;
-      margin-top: 3px;
-    }
-
-    .vintage-stamp {
-      width: 54px;
-      height: 64px;
-      border: 2px dashed #991B1B;
-      background: linear-gradient(155deg, #FFF5F5 0%, #FEE2E2 100%);
-      border-radius: 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-serif);
-      font-size: 10px;
-      font-weight: 700;
-      color: #991B1B;
-      transform: rotate(4deg);
-      box-shadow: 0 3px 8px rgba(153, 27, 27, 0.15);
-      flex-shrink: 0;
-    }
-
-    .letter-body {
-      font-family: var(--font-serif);
-      font-size: 16px;
-      line-height: 31px;
-      white-space: pre-wrap;
-      word-break: keep-all;
-      min-height: 170px;
-      color: #241914;
-      margin-bottom: 24px;
-    }
-
-    .letter-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid rgba(199, 178, 142, 0.65);
-      padding-top: 14px;
-      font-family: var(--font-serif);
-      font-size: 14px;
-      color: var(--ink-sub);
-    }
-
-    .gold-wax-seal {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 32%, #DC2626, #7F1D1D);
-      border: 2px solid #B91C1C;
-      color: #FEF08A;
-      font-size: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 10px rgba(127, 29, 29, 0.42);
-    }
-
-    /* 관리자 탭 & 오너먼트 선택 그리드 */
-    .admin-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
-      padding-bottom: 12px;
-    }
-
-    .admin-tab {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      background: rgba(255, 255, 255, 0.04);
-      color: #CBD5E1;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .admin-tab.active {
-      background: rgba(250, 204, 21, 0.18);
-      border-color: #FACC15;
-      color: #FEF9C3;
-    }
-
-    .ornament-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .ornament-choice {
-      background: rgba(5, 10, 22, 0.75);
-      border: 1.5px solid rgba(148, 163, 184, 0.25);
-      border-radius: 14px;
-      padding: 9px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      color: #E2E8F0;
-      font-size: 11.5px;
-      transition: all 0.15s;
-    }
-
-    .ornament-choice:hover {
-      border-color: rgba(250, 204, 21, 0.55);
-    }
-
-    .ornament-choice.selected {
-      border-color: #FACC15;
-      background: rgba(250, 204, 21, 0.16);
-      color: #FEF9C3;
-      font-weight: 700;
-    }
-
-    .ornament-choice svg {
-      width: 36px;
-      height: 36px;
-    }
-
-    .letter-list-wrap {
-      margin-top: 18px;
-      border-top: 1px solid rgba(148, 163, 184, 0.22);
-      padding-top: 14px;
-    }
-
-    .letter-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 240px;
-      overflow-y: auto;
-      margin-top: 8px;
-    }
-
-    .letter-row {
-      background: rgba(5, 10, 22, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 14px;
-      padding: 10px 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .letter-row-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .letter-row-left svg {
-      width: 32px;
-      height: 32px;
-      flex-shrink: 0;
-    }
-
-    .share-card {
-      background: linear-gradient(145deg, rgba(250, 204, 21, 0.14) 0%, rgba(217, 119, 6, 0.08) 100%);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-
-    .search-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 260px;
-      overflow-y: auto;
-    }
-
-    .search-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      background: rgba(5, 10, 22, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 14px;
-      color: #F8FAFC;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .search-item:hover {
-      border-color: #FACC15;
-      background: rgba(250, 204, 21, 0.14);
-    }
-
-    .toast-msg {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: rgba(11, 21, 44, 0.96);
-      border: 1px solid #FACC15;
-      color: #FEF9C3;
-      padding: 10px 20px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
-      z-index: 100;
-      white-space: nowrap;
-    }
-
-    .toast-msg.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 연말 비밀 우체국</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+            background: radial-gradient(ellipse at top, #122636 0%, #09131d 55%, #04080e 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        .serif {
+            font-family: "Gowun Batang", "Batang", "Nanum Myeongjo", Georgia, serif;
+        }
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        header {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px 16px 8px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(253, 224, 71, 0.3);
+            color: #fde68a;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+        h1 {
+            font-size: clamp(22px, 4vw, 32px);
+            font-weight: 700;
+            color: #fef3c7;
+            letter-spacing: -0.02em;
+        }
+        .subtitle {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-top: 4px;
+        }
+        .header-btns {
+            display: flex;
+            gap: 8px;
+        }
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .btn:active { transform: scale(0.96); }
+        .btn-dark {
+            background: rgba(30, 41, 59, 0.85);
+            color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b, #eab308);
+            color: #0f172a;
+        }
+        main {
+            position: relative;
+            z-index: 5;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px 16px;
+        }
+        #tree-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            aspect-ratio: 4 / 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .tree-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.7));
+            overflow: visible;
+        }
+        .top-star {
+            transform-origin: 200px 46px;
+            filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.85));
+            animation: starPulse 3s infinite alternate ease-in-out;
+        }
+        @keyframes starPulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.07); }
+        }
+        .warm-light {
+            animation: lightBlink 2.6s infinite alternate ease-in-out;
+        }
+        .warm-light:nth-child(2n) { animation-delay: 0.9s; }
+        .warm-light:nth-child(3n) { animation-delay: 1.7s; }
+        @keyframes lightBlink {
+            from { opacity: 0.35; }
+            to { opacity: 0.95; }
+        }
+        #ornaments-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        .ornament-btn {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: none;
+            border: none;
+            pointer-events: auto;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform-origin: top center;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+        .ornament-btn:hover {
+            transform: translate(-50%, -50%) scale(1.16);
+            filter: drop-shadow(0 0 10px rgba(254, 249, 195, 0.65));
+            z-index: 20;
+        }
+        .ornament-icon {
+            width: 38px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gift-tag {
+            margin-top: 2px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #fdf8ee;
+            color: #2c221e;
+            border: 1px solid #d4af37;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+        .pagination {
+            margin-top: 6px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            font-size: 12px;
+        }
+        .pagination button {
+            background: none;
+            border: none;
+            color: #fde68a;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .pagination button:disabled { opacity: 0.3; cursor: default; }
+        .empty-notice {
+            margin-top: 10px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            font-size: 13px;
+            color: #cbd5e1;
+            text-align: center;
+            display: none;
+        }
+        footer {
+            position: relative;
+            z-index: 5;
+            text-align: center;
+            padding: 14px 12px 20px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        /* 모달 공통 */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-bg.open { display: flex; }
+        .modal-card {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            background: #0f172a;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7);
+        }
+        .modal-card.wide { max-width: 620px; max-height: 90vh; overflow-y: auto; }
+        .close-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(148, 163, 184, 0.15);
+            color: #e2e8f0;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #f8fafc;
+            font-size: 14px;
+            outline: none;
+        }
+        .input:focus { border-color: #f59e0b; }
+        .error-text {
+            color: #fb7185;
+            font-size: 12px;
+            margin-top: 8px;
+            display: none;
+        }
+        .shake { animation: shake 0.4s ease; }
+        @keyframes shake {
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        /* 편지지 */
+        .letter-paper {
+            width: 100%;
+            max-width: 520px;
+            background: #fdf8ee;
+            color: #2c221e;
+            border: 2px solid rgba(180, 140, 70, 0.45);
+            border-radius: 18px;
+            padding: 28px 24px;
+            position: relative;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+        .letter-paper .close-btn {
+            background: rgba(44, 34, 30, 0.1);
+            color: #2c221e;
+        }
+        .letter-header {
+            border-bottom: 1px solid rgba(146, 64, 14, 0.2);
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+        .letter-body {
+            white-space: pre-wrap;
+            line-height: 1.9;
+            font-size: 15px;
+            min-height: 160px;
+            word-break: break-word;
+        }
+        .letter-footer {
+            border-top: 1px solid rgba(146, 64, 14, 0.2);
+            margin-top: 18px;
+            padding-top: 12px;
+            text-align: right;
+            font-weight: 700;
+            color: #451a03;
+        }
+        .search-list {
+            margin-top: 12px;
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .search-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #fef3c7;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        textarea.code-out {
+            width: 100%;
+            min-height: 180px;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            background: #020617;
+            color: #86efac;
+            border: 1px solid #334155;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+        }
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 80;
+            background: #1e293b;
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            color: #fef3c7;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            display: none;
+        }
+    </style>
 </head>
 <body>
-  <!-- 달빛, 보케, 별빛 배경 -->
-  <div class="ambient-backdrop" id="ambientBackdrop" aria-hidden="true">
-    <div class="winter-moon"></div>
-  </div>
+    <canvas id="snow-canvas"></canvas>
 
-  <!-- 눈 내리는 캔버스 -->
-  <canvas id="snowCanvas" aria-hidden="true"></canvas>
-
-  <!-- 하단 부드러운 눈 언덕 -->
-  <svg class="snow-hills" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0,70 Q360,15 720,65 T1440,55 L1440,140 L0,140 Z" fill="rgba(203, 213, 225, 0.14)" />
-    <path d="M0,95 Q420,45 880,90 T1440,80 L1440,140 L0,140 Z" fill="rgba(241, 245, 249, 0.22)" />
-  </svg>
-
-  <!-- 상단 헤더 -->
-  <header>
-    <div class="nav-bar">
-      <button type="button" class="btn" id="btnOpenSearch">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        내 이름 찾기
-      </button>
-      <button type="button" class="btn btn-gold" id="btnOpenAdmin">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        편지 쓰기 / 관리
-      </button>
-    </div>
-    <div class="season-pill">✦ WINTER HOLIDAY POST ✦</div>
-    <h1 id="treeTitle">2026 연말 비밀 우체통</h1>
-    <p class="subtitle" id="treeSubtitle">트리에 반짝이는 내 이름 오너먼트를 눌러 비밀 편지를 열어보세요</p>
-  </header>
-
-  <!-- 메인 감성 크리스마스 트리 -->
-  <main>
-    <div class="tree-stage">
-      <svg class="tree-svg" viewBox="0 0 480 590" xmlns="http://www.w3.org/2000/svg" aria-label="눈 덮인 크리스마스 트리">
-        <defs>
-          <!-- 트리 뒤 따뜻한 황금빛 후광 -->
-          <radialGradient id="treeHalo" cx="50%" cy="46%" r="50%">
-            <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.34" />
-            <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.1" />
-            <stop offset="100%" stop-color="#0B152C" stop-opacity="0" />
-          </radialGradient>
-
-          <!-- 풍성한 딥 포레스트 & 에메랄드 전나무 그라데이션 -->
-          <linearGradient id="boughDark" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#14532D" />
-            <stop offset="65%" stop-color="#064E3B" />
-            <stop offset="100%" stop-color="#022C22" />
-          </linearGradient>
-          <linearGradient id="boughMid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#15803D" />
-            <stop offset="65%" stop-color="#065F46" />
-            <stop offset="100%" stop-color="#042F2E" />
-          </linearGradient>
-          <linearGradient id="boughTop" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#22C55E" />
-            <stop offset="65%" stop-color="#15803D" />
-            <stop offset="100%" stop-color="#064E3B" />
-          </linearGradient>
-
-          <!-- 나무 화분 & 리본 -->
-          <linearGradient id="potRed" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#7F1D1D" />
-            <stop offset="45%" stop-color="#B91C1C" />
-            <stop offset="100%" stop-color="#450A0A" />
-          </linearGradient>
-          <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#3E1A07" />
-            <stop offset="50%" stop-color="#78350F" />
-            <stop offset="100%" stop-color="#3E1A07" />
-          </linearGradient>
-          <linearGradient id="fairyWire" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.15" />
-            <stop offset="50%" stop-color="#FEF08A" stop-opacity="0.9" />
-            <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.15" />
-          </linearGradient>
-
-          <!-- 부드러운 발광 필터 -->
-          <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="3.5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
-        <!-- 은은한 후광 -->
-        <ellipse cx="240" cy="300" rx="225" ry="255" fill="url(#treeHalo)" />
-
-        <!-- 바닥 눈 그림자 -->
-        <ellipse cx="240" cy="558" rx="150" ry="18" fill="rgba(241, 245, 249, 0.25)" />
-        <ellipse cx="240" cy="558" rx="95" ry="11" fill="rgba(255, 255, 255, 0.22)" />
-
-        <!-- 나무 줄기 및 벨벳 화분 -->
-        <rect x="218" y="468" width="44" height="44" fill="url(#trunkGrad)" />
-        <path d="M192 504 L288 504 L278 556 Q240 564 202 556 Z" fill="url(#potRed)" stroke="#F59E0B" stroke-width="1.5" />
-        <rect x="187" y="498" width="106" height="10" rx="5" fill="#991B1B" stroke="#FDE047" stroke-width="1.4" />
-        <rect x="195" y="525" width="90" height="7" fill="#FACC15" opacity="0.85" />
-
-        <!-- 4단 유기적 곡선 전나무 가지 (폭신한 솔잎 실루엣) -->
-        <!-- 4단 (가장 아래) -->
-        <path d="M240 285
-                 C195 345, 115 415, 62 458
-                 Q92 478, 128 466
-                 Q162 486, 198 474
-                 Q240 492, 282 474
-                 Q318 486, 352 466
-                 Q388 478, 418 458
-                 C365 415, 285 345, 240 285 Z"
-              fill="url(#boughDark)" />
-        <!-- 4단 가지 끝 소복한 눈 하이라이트 -->
-        <path d="M68 456 Q94 471 124 461 M356 461 Q386 471 412 456"
-              fill="none" stroke="rgba(241, 245, 249, 0.42)" stroke-width="3.5" stroke-linecap="round" />
-
-        <!-- 3단 -->
-        <path d="M240 212
-                 C198 268, 132 332, 86 372
-                 Q115 390, 148 378
-                 Q182 396, 214 384
-                 Q240 398, 266 384
-                 Q298 396, 332 378
-                 Q365 390, 394 372
-                 C348 332, 282 268, 240 212 Z"
-              fill="url(#boughMid)" />
-        <path d="M92 370 Q116 383 144 374 M336 374 Q364 383 388 370"
-              fill="none" stroke="rgba(241, 245, 249, 0.45)" stroke-width="3.2" stroke-linecap="round" />
-
-        <!-- 2단 -->
-        <path d="M240 138
-                 C204 188, 152 245, 114 282
-                 Q140 298, 170 287
-                 Q205 304, 240 292
-                 Q275 304, 310 287
-                 Q340 298, 366 282
-                 C328 245, 276 188, 240 138 Z"
-              fill="url(#boughDark)" />
-        <path d="M120 280 Q142 292 166 283 M314 283 Q338 292 360 280"
-              fill="none" stroke="rgba(241, 245, 249, 0.48)" stroke-width="3" stroke-linecap="round" />
-
-        <!-- 1단 (꼭대기 층) -->
-        <path d="M240 66
-                 C212 110, 175 158, 146 190
-                 Q172 204, 198 195
-                 Q240 210, 282 195
-                 Q308 204, 334 190
-                 C305 158, 268 110, 240 66 Z"
-              fill="url(#boughTop)" />
-        <path d="M152 188 Q174 198 195 191 M285 191 Q306 198 328 188"
-              fill="none" stroke="rgba(255, 255, 255, 0.55)" stroke-width="2.8" stroke-linecap="round" />
-
-        <!-- 우아하게 감기는 황금 전구 줄 -->
-        <path d="M170 165 Q240 194 310 168" fill="none" stroke="url(#fairyWire)" stroke-width="2.6" stroke-linecap="round" />
-        <path d="M136 254 Q240 294 344 260" fill="none" stroke="url(#fairyWire)" stroke-width="3" stroke-linecap="round" />
-        <path d="M106 346 Q240 392 374 352" fill="none" stroke="url(#fairyWire)" stroke-width="3.2" stroke-linecap="round" />
-        <path d="M80 436 Q240 486 400 442" fill="none" stroke="url(#fairyWire)" stroke-width="3.5" stroke-linecap="round" />
-
-        <!-- 반짝이는 웜화이트/골드 꼬마전구 -->
-        <g id="warmBulbsGroup" filter="url(#softGlow)"></g>
-
-        <!-- 꼭대기 북극성 별 -->
-        <g class="north-star-group">
-          <circle cx="240" cy="46" r="28" fill="rgba(254, 240, 138, 0.22)" />
-          <!-- 십자 빛살 -->
-          <path d="M240 6 L243 43 L280 46 L243 49 L240 86 L237 49 L200 46 L237 43 Z" fill="rgba(254, 249, 195, 0.65)" />
-          <polygon
-            points="240,16 249,35 270,37 254,51 259,72 240,60 221,72 226,51 210,37 231,35"
-            fill="#FDE047"
-            stroke="#FFFBEB"
-            stroke-width="1.6"
-          />
-        </g>
-      </svg>
-
-      <!-- 오너먼트들이 매달리는 레이어 -->
-      <div class="ornaments-layer" id="ornamentsLayer"></div>
-    </div>
-
-    <!-- 10개 초과 시 페이지 전환 바 -->
-    <div class="pagination-bar hidden" id="paginationBar">
-      <button type="button" class="btn btn-sm" id="btnPrevPage">◀ 이전 트리</button>
-      <span class="page-badge" id="pageIndicator">1 / 1</span>
-      <button type="button" class="btn btn-sm" id="btnNextPage">다음 트리 ▶</button>
-    </div>
-  </main>
-
-  <!-- 모달 1: 수신자 비밀번호 입력 -->
-  <div class="modal-overlay" id="modalUnlock">
-    <div class="glass-modal" id="unlockModalCard">
-      <button type="button" class="btn-close" data-close="modalUnlock" aria-label="닫기">×</button>
-      <div style="text-align:center; margin-bottom:14px;">
-        <div id="unlockIconPreview" style="width:64px; height:64px; margin:0 auto 10px;"></div>
-        <h2 class="modal-title" id="unlockRecipientTitle">민수님을 위한 비밀 편지</h2>
-        <p class="modal-desc" style="margin-bottom:0;">전달받은 비밀번호를 입력하면 봉투가 열립니다</p>
-      </div>
-      <form id="formUnlockLetter">
-        <div class="field-group">
-          <input type="password" class="field-input" id="inputUnlockPw" placeholder="비밀번호를 입력하세요" autocomplete="off" required />
-          <div class="error-text" id="unlockErrorMsg"></div>
-        </div>
-        <button type="submit" class="btn btn-gold" style="width:100%; padding:12px;">
-          🔓 비밀 편지 열어보기
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- 모달 2: 감성 빈티지 편지지 뷰어 -->
-  <div class="modal-overlay" id="modalLetterView">
-    <div class="letter-paper">
-      <button type="button" class="btn-close" data-close="modalLetterView" aria-label="닫기">×</button>
-      <div class="letter-header">
+    <header>
         <div>
-          <div style="font-size:10.5px; letter-spacing:0.15em; color:#991B1B; font-weight:700;">SEASON'S GREETINGS</div>
-          <div class="letter-recipient" id="viewLetterTo">To. 민수</div>
+            <div class="badge">✨ 따뜻한 마음을 전하는 비밀 트리</div>
+            <h1 id="site-title" class="serif">2026 연말 비밀 우체국</h1>
+            <p id="site-subtitle" class="subtitle">트리에서 내 이름이 적힌 오너먼트를 찾아 비밀번호를 입력해 보세요.</p>
         </div>
-        <div class="vintage-stamp">
-          <span style="font-size:16px;">🎄</span>
-          <span>2026</span>
-          <span>DEC</span>
+        <div class="header-btns">
+            <button id="btn-search" class="btn btn-dark" type="button">내 이름 찾기</button>
+            <button id="btn-admin" class="btn btn-gold" type="button">편지 관리</button>
         </div>
-      </div>
-      <div class="letter-body" id="viewLetterBody"></div>
-      <div class="letter-footer">
-        <span>2026년 따뜻한 겨울밤을 보내며 ✨</span>
-        <div class="gold-wax-seal" title="밀랍 인장">❄</div>
-      </div>
-    </div>
-  </div>
+    </header>
 
-  <!-- 모달 3: 내 이름 찾기 검색 -->
-  <div class="modal-overlay" id="modalSearch">
-    <div class="glass-modal">
-      <button type="button" class="btn-close" data-close="modalSearch" aria-label="닫기">×</button>
-      <h2 class="modal-title">🔍 내 이름 찾기</h2>
-      <p class="modal-desc">받는 사람 이름을 검색하면 내 오너먼트를 바로 열 수 있어요.</p>
-      <div class="field-group">
-        <input type="text" class="field-input" id="inputSearchKeyword" placeholder="이름 입력 (예: 민수)" autocomplete="off" />
-      </div>
-      <div class="search-list" id="searchResultList"></div>
-    </div>
-  </div>
-
-  <!-- 모달 4: 관리자 비밀번호 인증 -->
-  <div class="modal-overlay" id="modalAdminLogin">
-    <div class="glass-modal" id="adminLoginCard">
-      <button type="button" class="btn-close" data-close="modalAdminLogin" aria-label="닫기">×</button>
-      <h2 class="modal-title">🔐 편지 작성 및 관리</h2>
-      <p class="modal-desc">편지를 쓰거나 트리를 꾸미려면 관리자 비밀번호를 입력하세요. (초기값: 0000)</p>
-      <form id="formAdminLogin">
-        <div class="field-group">
-          <input type="password" class="field-input" id="inputAdminPassword" placeholder="관리자 비밀번호" autocomplete="off" required />
-          <div class="error-text" id="adminLoginError"></div>
+    <main>
+        <div id="tree-wrapper">
+            <svg viewBox="0 0 400 500" class="tree-svg" aria-label="크리스마스 트리">
+                <defs>
+                    <linearGradient id="t1" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#1e5631"/>
+                        <stop offset="100%" stop-color="#0b2817"/>
+                    </linearGradient>
+                    <linearGradient id="t2" x1="100%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#24663b"/>
+                        <stop offset="100%" stop-color="#0d2e1b"/>
+                    </linearGradient>
+                    <linearGradient id="trunk" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#3e2723"/>
+                        <stop offset="50%" stop-color="#5d4037"/>
+                        <stop offset="100%" stop-color="#2d1b18"/>
+                    </linearGradient>
+                    <linearGradient id="starG" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fef9c3"/>
+                        <stop offset="100%" stop-color="#eab308"/>
+                    </linearGradient>
+                </defs>
+                <!-- 바닥 눈 -->
+                <ellipse cx="200" cy="468" rx="145" ry="18" fill="rgba(226,232,240,0.14)"/>
+                <ellipse cx="200" cy="466" rx="98" ry="10" fill="rgba(248,250,252,0.22)"/>
+                <!-- 기둥 -->
+                <rect x="176" y="405" width="48" height="60" rx="6" fill="url(#trunk)"/>
+                <!-- 트리 4단 -->
+                <path d="M200 250 C145 315,75 375,42 415 C115 432,285 432,358 415 C325 375,255 315,200 250Z" fill="url(#t1)"/>
+                <path d="M200 185 C155 240,95 295,65 335 C130 350,270 350,335 335 C305 295,245 240,200 185Z" fill="url(#t2)"/>
+                <path d="M200 120 C165 170,118 215,92 252 C145 265,255 265,308 252 C282 215,235 170,200 120Z" fill="url(#t1)"/>
+                <path d="M200 58 C175 100,142 140,122 172 C162 182,238 182,278 172 C258 140,225 100,200 58Z" fill="url(#t2)"/>
+                <!-- 은은한 웜화이트 전구 (차분하게) -->
+                <g>
+                    <circle class="warm-light" cx="172" cy="132" r="2.8" fill="#fef9c3"/>
+                    <circle class="warm-light" cx="228" cy="144" r="2.6" fill="#fef9c3"/>
+                    <circle class="warm-light" cx="148" cy="204" r="3" fill="#fef9c3"/>
+                    <circle class="warm-light" cx="248" cy="208" r="2.8" fill="#fef9c3"/>
+                    <circle class="warm-light" cx="122" cy="286" r="3" fill="#fef9c3"/>
+                    <circle class="warm-light" cx="204" cy="296" r="2.6" fill="#fef9c3"/>
+                    <circle class="warm-light" cx="282" cy="290" r="2.8" fill="#fef9c3"/>
+                    <circle class="warm-light" cx="152" cy="378" r="3" fill="#fef9c3"/>
+                    <circle class="warm-light" cx="252" cy="382" r="2.8" fill="#fef9c3"/>
+                </g>
+                <!-- 꼭대기 별 -->
+                <g class="top-star" transform="translate(200, 46)">
+                    <polygon points="0,-24 7,-8 24,-6 11,6 15,23 0,14 -15,23 -11,6 -24,-6 -7,-8" fill="url(#starG)"/>
+                </g>
+            </svg>
+            <div id="ornaments-layer"></div>
         </div>
-        <button type="submit" class="btn btn-gold" style="width:100%; padding:12px;">
-          관리자 모드 입장
-        </button>
-      </form>
+
+        <div id="pagination" class="pagination">
+            <button id="btn-prev" type="button">◀</button>
+            <span id="page-text">1 / 1</span>
+            <button id="btn-next" type="button">▶</button>
+        </div>
+
+        <div id="empty-notice" class="empty-notice">
+            아직 암호화된 편지가 등록되지 않았습니다.<br>
+            우측 상단 <strong>[편지 관리]</strong>(초기 비밀번호: 0000)에서 기존 링크를 변환해 넣어주세요.
+        </div>
+    </main>
+
+    <footer>본인 비밀번호로 암호화된 비밀 편지함 • 오너먼트를 눌러 편지를 열어보세요</footer>
+
+    <!-- 이름 검색 모달 -->
+    <div id="modal-search" class="modal-bg">
+        <div class="modal-card">
+            <button class="close-btn" type="button">×</button>
+            <h2 style="font-size:18px; color:#fde68a; margin-bottom:10px;">내 오너먼트 찾기</h2>
+            <input id="search-input" class="input" placeholder="이름을 입력하세요">
+            <div id="search-results" class="search-list"></div>
+        </div>
     </div>
-  </div>
 
-  <!-- 모달 5: 관리자 대시보드 -->
-  <div class="modal-overlay" id="modalAdminDashboard">
-    <div class="glass-modal wide">
-      <button type="button" class="btn-close" data-close="modalAdminDashboard" aria-label="닫기">×</button>
-      <h2 class="modal-title">🎄 트리 오너먼트 & 편지 관리</h2>
-      <p class="modal-desc">편지를 작성한 뒤 [트리 꾸미기 & 공유 링크] 탭에서 전용 링크를 복사해 전달하세요.</p>
+    <!-- 비밀번호 입력 모달 -->
+    <div id="modal-pw" class="modal-bg">
+        <div id="pw-card" class="modal-card" style="text-align:center;">
+            <button class="close-btn" type="button">×</button>
+            <div style="font-size:12px; color:#fde68a; margin-bottom:6px;">To. <strong id="pw-to"></strong></div>
+            <h2 class="serif" style="font-size:20px; margin-bottom:8px;">비밀 편지가 도착했어요</h2>
+            <p style="font-size:12px; color:#94a3b8; margin-bottom:16px;">비밀번호를 입력해야 암호화된 편지가 열립니다.</p>
+            <form id="pw-form">
+                <input id="pw-input" class="input" type="password" placeholder="비밀번호 입력" style="text-align:center; letter-spacing:2px; margin-bottom:12px;" required>
+                <button class="btn btn-gold" type="submit" style="width:100%;">편지 열어보기</button>
+                <p id="pw-error" class="error-text">비밀번호가 일치하지 않습니다.</p>
+            </form>
+        </div>
+    </div>
 
-      <div class="admin-tabs">
-        <button type="button" class="admin-tab active" data-tab="panelLetters">✉️ 편지 작성 및 목록</button>
-        <button type="button" class="admin-tab" data-tab="panelSettings">🔗 트리 꾸미기 & 공유 링크</button>
-      </div>
-
-      <!-- 탭 1: 편지 작성 / 수정 / 목록 -->
-      <div id="panelLetters">
-        <form id="formLetterEditor">
-          <input type="hidden" id="editingId" />
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-            <div class="field-group">
-              <label class="field-label" for="inputRecipient">받는 사람 이름</label>
-              <input type="text" class="field-input" id="inputRecipient" placeholder="예: 민수" maxlength="12" required />
+    <!-- 편지 열람 모달 -->
+    <div id="modal-letter" class="modal-bg">
+        <div class="letter-paper">
+            <button class="close-btn" type="button">×</button>
+            <div class="letter-header">
+                <div style="font-size:11px; letter-spacing:1.5px; color:#92400e; margin-bottom:4px;">SEASON'S GREETINGS</div>
+                <h2 class="serif" style="font-size:21px;">사랑하는 <span id="letter-to" style="color:#991b1b;"></span>에게</h2>
             </div>
-            <div class="field-group">
-              <label class="field-label" for="inputRecipientPw">열람 비밀번호</label>
-              <input type="text" class="field-input" id="inputRecipientPw" placeholder="예: 1234" maxlength="20" required />
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label">오너먼트 디자인 선택</label>
-            <div class="ornament-grid" id="ornamentPickerGrid"></div>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="inputLetterText">편지 내용</label>
-            <textarea class="field-textarea" id="inputLetterText" placeholder="소중한 사람에게 전할 연말 편지를 적어주세요..." required></textarea>
-          </div>
-
-          <div style="display:flex; gap:8px;">
-            <button type="submit" class="btn btn-gold" id="btnSaveLetter" style="flex:1; padding:11px;">
-              ➕ 트리에 오너먼트 달기
-            </button>
-            <button type="button" class="btn" id="btnCancelEdit" style="display:none;">취소</button>
-          </div>
-        </form>
-
-        <div class="letter-list-wrap">
-          <div style="font-size:12.5px; font-weight:700; color:#FDE68A;" id="letterCountBadge">등록된 편지 (0개)</div>
-          <div class="letter-list" id="adminLetterList"></div>
+            <div id="letter-body" class="letter-body serif"></div>
+            <div id="letter-from" class="letter-footer serif"></div>
         </div>
-      </div>
-
-      <!-- 탭 2: 트리 꾸미기 & 공유 링크 복사 -->
-      <div id="panelSettings" style="display:none;">
-        <div class="share-card">
-          <div style="font-size:14px; font-weight:700; color:#FEF9C3; margin-bottom:5px;">🔗 지인들에게 보낼 전용 링크 만들기</div>
-          <p style="font-size:12.5px; color:#CBD5E1; line-height:1.5; margin-bottom:12px;">
-            작성한 모든 편지와 비밀번호가 주소 안에 암호화되어 담깁니다. 아래 버튼을 눌러 복사된 주소를 카카오톡 등으로 보내면 상대방도 자기 핸드폰에서 편지를 열어볼 수 있습니다!
-          </p>
-          <button type="button" class="btn btn-gold" id="btnCopyShareUrl" style="width:100%; padding:12px;">
-            📋 편지가 담긴 공유 링크 복사하기
-          </button>
-          <input type="text" class="field-input" id="shareUrlBox" readonly style="display:none; margin-top:10px; font-size:11.5px; color:#FDE68A;" />
-        </div>
-
-        <form id="formTreeSettings">
-          <div class="field-group">
-            <label class="field-label" for="inputTreeTitle">트리 메인 제목</label>
-            <input type="text" class="field-input" id="inputTreeTitle" maxlength="30" required />
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="inputTreeSubtitle">상단 안내 문구</label>
-            <input type="text" class="field-input" id="inputTreeSubtitle" maxlength="65" required />
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="inputNewAdminPw">관리자 비밀번호 변경</label>
-            <input type="text" class="field-input" id="inputNewAdminPw" maxlength="20" required />
-          </div>
-          <button type="submit" class="btn btn-gold" style="width:100%; padding:11px;">
-            💾 트리 설정 저장하기
-          </button>
-        </form>
-      </div>
     </div>
-  </div>
 
-  <!-- 토스트 알림 -->
-  <div class="toast-msg" id="toastBanner"></div>
-
-  <script>
-    (function () {
-      'use strict';
-
-      // 보석처럼 반짝이는 6종 SVG 오너먼트
-      const ORNAMENTS = {
-        ruby: {
-          label: '루비 글래스',
-          svg: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="ornRuby" cx="32%" cy="28%" r="68%">
-                <stop offset="0%" stop-color="#FECACA"/>
-                <stop offset="35%" stop-color="#DC2626"/>
-                <stop offset="85%" stop-color="#7F1D1D"/>
-                <stop offset="100%" stop-color="#450A0A"/>
-              </radialGradient>
-            </defs>
-            <line x1="30" y1="0" x2="30" y2="8" stroke="#FDE047" stroke-width="1.6"/>
-            <rect x="25" y="7" width="10" height="6" rx="2" fill="#EAB308" stroke="#FEF9C3" stroke-width="1"/>
-            <circle cx="30" cy="33" r="20" fill="url(#ornRuby)" stroke="rgba(254, 240, 138, 0.35)" stroke-width="1"/>
-            <path d="M11 34 Q30 44 49 34" fill="none" stroke="#FDE047" stroke-width="2" stroke-dasharray="2.5 2.5"/>
-            <ellipse cx="22" cy="23" rx="6" ry="3.5" transform="rotate(-30 22 23)" fill="rgba(255,255,255,0.58)"/>
-            <circle cx="19" cy="29" r="1.5" fill="rgba(255,255,255,0.5)"/>
-          </svg>`
-        },
-        bell: {
-          label: '황금 방울종',
-          svg: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="ornBell" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#FEF9C3"/>
-                <stop offset="45%" stop-color="#F59E0B"/>
-                <stop offset="100%" stop-color="#92400E"/>
-              </linearGradient>
-            </defs>
-            <line x1="30" y1="0" x2="30" y2="8" stroke="#FDE047" stroke-width="1.6"/>
-            <circle cx="30" cy="46" r="5" fill="#92400E"/>
-            <path d="M30 11 C18 11 15 22 14 35 L9 43 L51 43 L46 35 C45 22 42 11 30 11 Z" fill="url(#ornBell)" stroke="#FEF9C3" stroke-width="1.2"/>
-            <path d="M21 15 L30 20 L39 15 L37 10 L30 15 L23 10 Z" fill="#B91C1C"/>
-            <circle cx="30" cy="17" r="2.6" fill="#FEF08A"/>
-          </svg>`
-        },
-        snow: {
-          label: '사파이어 볼',
-          svg: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <radialGradient id="ornSapphire" cx="32%" cy="28%" r="70%">
-                <stop offset="0%" stop-color="#E0F2FE"/>
-                <stop offset="45%" stop-color="#0284C7"/>
-                <stop offset="100%" stop-color="#172554"/>
-              </radialGradient>
-            </defs>
-            <line x1="30" y1="0" x2="30" y2="8" stroke="#BAE6FD" stroke-width="1.6"/>
-            <rect x="25" y="7" width="10" height="5" rx="2" fill="#E2E8F0"/>
-            <circle cx="30" cy="33" r="20" fill="url(#ornSapphire)" stroke="#BAE6FD" stroke-width="1.2"/>
-            <g stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.92">
-              <line x1="30" y1="18" x2="30" y2="48"/>
-              <line x1="15" y1="33" x2="45" y2="33"/>
-              <line x1="20" y1="23" x2="40" y2="43"/>
-              <line x1="40" y1="23" x2="20" y2="43"/>
-            </g>
-            <circle cx="30" cy="33" r="3.5" fill="#F0F9FF"/>
-          </svg>`
-        },
-        wreath: {
-          label: '홀리 리스',
-          svg: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-            <line x1="30" y1="0" x2="30" y2="9" stroke="#FDE047" stroke-width="1.6"/>
-            <circle cx="30" cy="33" r="16.5" fill="none" stroke="#15803D" stroke-width="9"/>
-            <circle cx="30" cy="33" r="16.5" fill="none" stroke="#4ADE80" stroke-width="2" stroke-dasharray="3.5 4"/>
-            <circle cx="18" cy="25" r="2.6" fill="#EF4444"/>
-            <circle cx="42" cy="26" r="2.6" fill="#EF4444"/>
-            <circle cx="19" cy="42" r="2.6" fill="#EF4444"/>
-            <circle cx="41" cy="41" r="2.6" fill="#EF4444"/>
-            <path d="M21 15 L30 20 L39 15 L37 10 L30 16 L23 10 Z" fill="#DC2626"/>
-            <circle cx="30" cy="17" r="2.5" fill="#FDE047"/>
-          </svg>`
-        },
-        star: {
-          label: '골든 스타',
-          svg: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="ornStar" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#FFFBEB"/>
-                <stop offset="45%" stop-color="#FACC15"/>
-                <stop offset="100%" stop-color="#B45309"/>
-              </linearGradient>
-            </defs>
-            <line x1="30" y1="0" x2="30" y2="9" stroke="#FDE047" stroke-width="1.6"/>
-            <polygon points="30,9 36.5,23 52,24.8 40.5,35.5 43.5,51 30,43.2 16.5,51 19.5,35.5 8,24.8 23.5,23" fill="url(#ornStar)" stroke="#FEF9C3" stroke-width="1.3"/>
-            <circle cx="25" cy="25" r="3" fill="rgba(255,255,255,0.7)"/>
-          </svg>`
-        },
-        gift: {
-          label: '벨벳 기프트',
-          svg: `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-            <line x1="30" y1="0" x2="30" y2="12" stroke="#FDE047" stroke-width="1.6"/>
-            <rect x="13" y="23" width="34" height="27" rx="4" fill="#9F1239"/>
-            <rect x="11" y="17" width="38" height="7" rx="2.5" fill="#E11D48"/>
-            <rect x="27" y="17" width="6" height="33" fill="#FDE047"/>
-            <rect x="13" y="33" width="34" height="5.5" fill="#FDE047"/>
-            <path d="M30 17 C21 8 15 13 21 17 M30 17 C39 8 45 13 39 17" fill="none" stroke="#FEF9C3" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>`
-        }
-      };
-
-      // 트리 4단 가지 위에 균형 있게 걸리는 10개 좌표 (%)
-      const POSITIONS = [
-        { left: 50, top: 23 },
-        { left: 38, top: 34 },
-        { left: 62, top: 34 },
-        { left: 30, top: 47 },
-        { left: 50, top: 46 },
-        { left: 70, top: 47 },
-        { left: 23, top: 61 },
-        { left: 41, top: 60 },
-        { left: 59, top: 60 },
-        { left: 77, top: 61 }
-      ];
-
-      const STORAGE_KEY = 'xmas_secret_post_2026_v1';
-      const PAGE_SIZE = 10;
-
-      let appData = {
-        title: '2026 연말 비밀 우체통',
-        subtitle: '트리에 반짝이는 내 이름 오너먼트를 눌러 비밀 편지를 열어보세요',
-        adminPw: '0000',
-        letters: [
-          {
-            id: 'sample-minsu',
-            to: '민수',
-            pw: '1234',
-            type: 'ruby',
-            msg: '민수야, 올 한 해도 정말 수고 많았어!\n함께 웃고 이야기 나누던 순간들이 있어 참 따뜻한 2026년이었어.\n다가오는 새해에도 건강하고 바라는 일 모두 이루어지길 진심으로 응원할게.\n따뜻한 연말 보내! 메리 크리스마스 🎄'
-          },
-          {
-            id: 'sample-jieun',
-            to: '지은',
-            pw: '1234',
-            type: 'bell',
-            msg: '지은아! 늘 밝은 에너지로 주변을 환하게 만들어줘서 고마워.\n올겨울 감기 조심하고, 맛있는 것도 많이 먹으면서 행복한 연말 보내길 바라.\n내년에도 우리 좋은 추억 많이 만들자! ✨'
-          }
-        ]
-      };
-
-      let currentPage = 0;
-      let activeLetter = null;
-      let chosenOrnament = 'ruby';
-      let adminVerified = false;
-
-      function encodePayload(obj) {
-        const bytes = new TextEncoder().encode(JSON.stringify(obj));
-        let binary = '';
-        for (let i = 0; i < bytes.length; i++) {
-          binary += String.fromCharCode(bytes[i]);
-        }
-        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      }
-
-      function decodePayload(str) {
-        let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
-        while (base64.length % 4) base64 += '=';
-        const binary = atob(base64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        return JSON.parse(new TextDecoder().decode(bytes));
-      }
-
-      function loadAppData() {
-        const hash = window.location.hash;
-        if (hash && hash.startsWith('#data=')) {
-          try {
-            const shared = decodePayload(hash.slice(6));
-            if (shared && Array.isArray(shared.letters)) {
-              appData.title = shared.title || appData.title;
-              appData.subtitle = shared.subtitle || appData.subtitle;
-              appData.letters = shared.letters;
-              return;
-            }
-          } catch (err) {}
-        }
-
-        try {
-          const cached = localStorage.getItem(STORAGE_KEY);
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            if (parsed && Array.isArray(parsed.letters)) {
-              appData = Object.assign(appData, parsed);
-            }
-          } else {
-            persistData();
-          }
-        } catch (err) {}
-      }
-
-      function persistData() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-        } catch (err) {}
-      }
-
-      let toastTimer = null;
-      function notify(msg) {
-        const el = document.getElementById('toastBanner');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
-      }
-
-      // 밤하늘 별빛, 웜화이트 전구, 입체 눈송이 캔버스
-      function initAtmosphere() {
-        const backdrop = document.getElementById('ambientBackdrop');
-        const frag = document.createDocumentFragment();
-        for (let i = 0; i < 24; i++) {
-          const s = document.createElement('div');
-          s.className = 'star-dot';
-          const size = (Math.random() * 1.6 + 0.8).toFixed(1) + 'px';
-          s.style.width = size;
-          s.style.height = size;
-          s.style.left = (Math.random() * 100).toFixed(1) + '%';
-          s.style.top = (Math.random() * 55).toFixed(1) + '%';
-          s.style.setProperty('--dur', (Math.random() * 3.5 + 2.8).toFixed(1) + 's');
-          frag.appendChild(s);
-        }
-        backdrop.appendChild(frag);
-
-        // 차분하고 은은한 웜화이트 꼬마전구 배치
-        const bulbsGroup = document.getElementById('warmBulbsGroup');
-        const bulbPoints = [
-          [202, 145], [278, 150],
-          [165, 228], [240, 238], [315, 230],
-          [135, 322], [295, 326],
-          [115, 418], [362, 420]
-        ];
-        bulbPoints.forEach((pt, idx) => {
-          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          c.setAttribute('cx', pt[0]);
-          c.setAttribute('cy', pt[1]);
-          c.setAttribute('r', '2.2');
-          c.setAttribute('fill', '#FEF9C3');
-          c.setAttribute('class', 'warm-bulb');
-          c.style.setProperty('--dur', (2.6 + (idx % 3) * 0.6) + 's');
-          c.style.setProperty('--delay', (idx * 0.4) + 's');
-          bulbsGroup.appendChild(c);
-        });
-
-        // 원근감 있는 눈송이 파티클
-        const canvas = document.getElementById('snowCanvas');
-        const ctx = canvas.getContext('2d');
-        let w = (canvas.width = window.innerWidth);
-        let h = (canvas.height = window.innerHeight);
-
-        window.addEventListener('resize', () => {
-          w = canvas.width = window.innerWidth;
-          h = canvas.height = window.innerHeight;
-        });
-
-        const flakes = Array.from({ length: 65 }, (_, i) => {
-          const near = i % 5 === 0;
-          return {
-            x: Math.random() * w,
-            y: Math.random() * h,
-            r: near ? Math.random() * 2.5 + 2.4 : Math.random() * 1.8 + 0.9,
-            vy: near ? Math.random() * 0.9 + 0.55 : Math.random() * 0.55 + 0.25,
-            vx: Math.random() * 0.5 - 0.25,
-            alpha: near ? 0.55 : Math.random() * 0.5 + 0.25
-          };
-        });
-
-        function tickSnow() {
-          ctx.clearRect(0, 0, w, h);
-          for (let i = 0; i < flakes.length; i++) {
-            const f = flakes[i];
-            f.y += f.vy;
-            f.x += f.vx + Math.sin(f.y * 0.012) * 0.28;
-            if (f.y > h + 8) {
-              f.y = -8;
-              f.x = Math.random() * w;
-            }
-            if (f.x > w + 8) f.x = -8;
-            if (f.x < -8) f.x = w + 8;
-
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
-            ctx.fill();
-          }
-          requestAnimationFrame(tickSnow);
-        }
-        requestAnimationFrame(tickSnow);
-      }
-
-      // 트리 오너먼트 렌더링
-      function renderTree() {
-        document.getElementById('treeTitle').textContent = appData.title;
-        document.getElementById('treeSubtitle').textContent = appData.subtitle;
-
-        const layer = document.getElementById('ornamentsLayer');
-        layer.innerHTML = '';
-
-        const totalPages = Math.max(1, Math.ceil(appData.letters.length / PAGE_SIZE));
-        if (currentPage >= totalPages) currentPage = totalPages - 1;
-
-        const start = currentPage * PAGE_SIZE;
-        const pageItems = appData.letters.slice(start, start + PAGE_SIZE);
-
-        pageItems.forEach((item, idx) => {
-          const pos = POSITIONS[idx];
-          const orn = ORNAMENTS[item.type] || ORNAMENTS.ruby;
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'ornament-item';
-          btn.style.left = pos.left + '%';
-          btn.style.top = pos.top + '%';
-          btn.style.setProperty('--sway-dur', (3.2 + (idx % 3) * 0.45) + 's');
-          btn.style.setProperty('--sway-delay', (idx * 0.26) + 's');
-          btn.setAttribute('aria-label', `${item.to}의 비밀 편지 열기`);
-
-          const iconWrap = document.createElement('div');
-          iconWrap.className = 'ornament-icon';
-          iconWrap.innerHTML = orn.svg;
-
-          const tag = document.createElement('span');
-          tag.className = 'gift-tag';
-          tag.textContent = item.to;
-
-          btn.appendChild(iconWrap);
-          btn.appendChild(tag);
-          btn.addEventListener('click', () => openUnlockModal(item));
-          layer.appendChild(btn);
-        });
-
-        const bar = document.getElementById('paginationBar');
-        if (appData.letters.length > PAGE_SIZE) {
-          bar.classList.remove('hidden');
-          document.getElementById('pageIndicator').textContent = `${currentPage + 1} / ${totalPages}`;
-          document.getElementById('btnPrevPage').disabled = currentPage === 0;
-          document.getElementById('btnNextPage').disabled = currentPage >= totalPages - 1;
-        } else {
-          bar.classList.add('hidden');
-        }
-      }
-
-      function showModal(id) {
-        document.getElementById(id).classList.add('active');
-      }
-
-      function hideModal(id) {
-        document.getElementById(id).classList.remove('active');
-      }
-
-      document.querySelectorAll('[data-close]').forEach((el) => {
-        el.addEventListener('click', () => hideModal(el.getAttribute('data-close')));
-      });
-
-      document.querySelectorAll('.modal-overlay').forEach((overlay) => {
-        overlay.addEventListener('click', (e) => {
-          if (e.target === overlay) hideModal(overlay.id);
-        });
-      });
-
-      // 1) 수신자 비밀번호 확인
-      function openUnlockModal(letter) {
-        activeLetter = letter;
-        const orn = ORNAMENTS[letter.type] || ORNAMENTS.ruby;
-        document.getElementById('unlockIconPreview').innerHTML = orn.svg;
-        document.getElementById('unlockRecipientTitle').textContent = `${letter.to}님을 위한 비밀 편지`;
-        document.getElementById('inputUnlockPw').value = '';
-        document.getElementById('unlockErrorMsg').textContent = '';
-        showModal('modalUnlock');
-        setTimeout(() => document.getElementById('inputUnlockPw').focus(), 60);
-      }
-
-      document.getElementById('formUnlockLetter').addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!activeLetter) return;
-        const pw = document.getElementById('inputUnlockPw').value.trim();
-        const card = document.getElementById('unlockModalCard');
-
-        if (pw === activeLetter.pw) {
-          hideModal('modalUnlock');
-          document.getElementById('viewLetterTo').textContent = `To. ${activeLetter.to}`;
-          document.getElementById('viewLetterBody').textContent = activeLetter.msg;
-          showModal('modalLetterView');
-        } else {
-          document.getElementById('unlockErrorMsg').textContent = '비밀번호가 일치하지 않습니다. 다시 확인해주세요!';
-          card.classList.remove('shake-anim');
-          void card.offsetWidth;
-          card.classList.add('shake-anim');
-          document.getElementById('inputUnlockPw').select();
-        }
-      });
-
-      // 2) 이름 검색
-      document.getElementById('btnOpenSearch').addEventListener('click', () => {
-        document.getElementById('inputSearchKeyword').value = '';
-        renderSearchResults('');
-        showModal('modalSearch');
-        setTimeout(() => document.getElementById('inputSearchKeyword').focus(), 60);
-      });
-
-      document.getElementById('inputSearchKeyword').addEventListener('input', (e) => {
-        renderSearchResults(e.target.value.trim());
-      });
-
-      function renderSearchResults(kw) {
-        const list = document.getElementById('searchResultList');
-        list.innerHTML = '';
-
-        const filtered = appData.letters.filter((item) =>
-          item.to.toLowerCase().includes(kw.toLowerCase())
-        );
-
-        if (filtered.length === 0) {
-          list.innerHTML = '<div style="text-align:center; color:#94A3B8; font-size:13px; padding:20px 0;">일치하는 이름의 오너먼트가 없습니다.</div>';
-          return;
-        }
-
-        filtered.forEach((item) => {
-          const orn = ORNAMENTS[item.type] || ORNAMENTS.ruby;
-          const row = document.createElement('button');
-          row.type = 'button';
-          row.className = 'search-item';
-          row.innerHTML = `
-            <span style="display:flex; align-items:center; gap:10px;">
-              <span style="width:28px; height:28px; display:inline-block;">${orn.svg}</span>
-              <strong style="font-size:14.5px; color:#FEF9C3;">${escapeHtml(item.to)}</strong>
-            </span>
-            <span style="font-size:12px; color:#FDE68A;">편지 열기 ▶</span>
-          `;
-          row.addEventListener('click', () => {
-            hideModal('modalSearch');
-            openUnlockModal(item);
-          });
-          list.appendChild(row);
-        });
-      }
-
-      // 3) 관리자 인증 & 대시보드
-      document.getElementById('btnOpenAdmin').addEventListener('click', () => {
-        if (adminVerified) {
-          openDashboard();
-          return;
-        }
-        document.getElementById('inputAdminPassword').value = '';
-        document.getElementById('adminLoginError').textContent = '';
-        showModal('modalAdminLogin');
-        setTimeout(() => document.getElementById('inputAdminPassword').focus(), 60);
-      });
-
-      document.getElementById('formAdminLogin').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const pw = document.getElementById('inputAdminPassword').value.trim();
-        const card = document.getElementById('adminLoginCard');
-
-        if (pw === appData.adminPw) {
-          adminVerified = true;
-          hideModal('modalAdminLogin');
-          openDashboard();
-        } else {
-          document.getElementById('adminLoginError').textContent = '관리자 비밀번호가 올바르지 않습니다.';
-          card.classList.remove('shake-anim');
-          void card.offsetWidth;
-          card.classList.add('shake-anim');
-        }
-      });
-
-      function openDashboard() {
-        resetForm();
-        renderOrnamentPicker();
-        renderAdminList();
-        document.getElementById('inputTreeTitle').value = appData.title;
-        document.getElementById('inputTreeSubtitle').value = appData.subtitle;
-        document.getElementById('inputNewAdminPw').value = appData.adminPw;
-        document.getElementById('shareUrlBox').style.display = 'none';
-        showModal('modalAdminDashboard');
-      }
-
-      document.querySelectorAll('.admin-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
-          document.querySelectorAll('.admin-tab').forEach((t) => t.classList.remove('active'));
-          tab.classList.add('active');
-          const id = tab.getAttribute('data-tab');
-          document.getElementById('panelLetters').style.display = id === 'panelLetters' ? 'block' : 'none';
-          document.getElementById('panelSettings').style.display = id === 'panelSettings' ? 'block' : 'none';
-        });
-      });
-
-      function renderOrnamentPicker() {
-        const grid = document.getElementById('ornamentPickerGrid');
-        grid.innerHTML = '';
-        Object.keys(ORNAMENTS).forEach((key) => {
-          const orn = ORNAMENTS[key];
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'ornament-choice' + (chosenOrnament === key ? ' selected' : '');
-          btn.innerHTML = `${orn.svg}<span>${orn.label}</span>`;
-          btn.addEventListener('click', () => {
-            chosenOrnament = key;
-            renderOrnamentPicker();
-          });
-          grid.appendChild(btn);
-        });
-      }
-
-      function renderAdminList() {
-        document.getElementById('letterCountBadge').textContent = `등록된 편지 (${appData.letters.length}개)`;
-        const list = document.getElementById('adminLetterList');
-        list.innerHTML = '';
-
-        if (appData.letters.length === 0) {
-          list.innerHTML = '<div style="text-align:center; color:#94A3B8; font-size:13px; padding:18px;">등록된 편지가 없습니다. 위 양식에서 첫 번째 편지를 작성해보세요!</div>';
-          return;
-        }
-
-        appData.letters.forEach((item) => {
-          const orn = ORNAMENTS[item.type] || ORNAMENTS.ruby;
-          const row = document.createElement('div');
-          row.className = 'letter-row';
-
-          const left = document.createElement('div');
-          left.className = 'letter-row-left';
-          left.innerHTML = `
-            ${orn.svg}
-            <div style="min-width:0;">
-              <div style="font-size:14px; font-weight:700; color:#FEF9C3;">${escapeHtml(item.to)}</div>
-              <div style="font-size:12px; color:#94A3B8;">비밀번호: ${escapeHtml(item.pw)}</div>
+    <!-- 관리자(암호화 변환 도구) 모달 -->
+    <div id="modal-admin" class="modal-bg">
+        <div class="modal-card wide">
+            <button class="close-btn" type="button">×</button>
+            <h2 style="font-size:18px; color:#fde68a; margin-bottom:6px;">기존 링크 AES 암호화 변환 도구</h2>
+            <p style="font-size:12px; color:#cbd5e1; line-height:1.6; margin-bottom:12px;">
+                아까 복사해 두신 긴 <code>#data=...</code> 링크를 아래에 붙여넣고 버튼을 누르면,<br>
+                각 편지를 <strong>해당 받는 사람의 비밀번호로 실제 AES-GCM 암호화</strong>해서 GitHub에 붙여넣을 코드를 만들어 드립니다.
+            </p>
+            <textarea id="migrate-input" class="input" rows="4" placeholder="https://jooyerin216-hue.github.io/Christmas-tree/#data=... 전체 링크를 붙여넣으세요"></textarea>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <button id="btn-encrypt" class="btn btn-gold" type="button">암호화 코드 생성하기</button>
+                <button id="btn-copy-code" class="btn btn-dark" type="button">생성된 코드 복사</button>
             </div>
-          `;
+            <textarea id="migrate-output" class="code-out" readonly placeholder="여기에 암호화된 ENCRYPTED_LETTERS 코드가 생성됩니다."></textarea>
+            <p style="font-size:11px; color:#94a3b8; margin-top:8px;">
+                복사한 코드를 GitHub <code>index.html</code> 안의 <code>const ENCRYPTED_LETTERS = [ ... ];</code> 줄과 교체한 뒤 커밋하세요.
+            </p>
+        </div>
+    </div>
 
-          const right = document.createElement('div');
-          right.style.cssText = 'display:flex; gap:6px; flex-shrink:0;';
+    <div id="toast" class="toast"></div>
 
-          const btnEdit = document.createElement('button');
-          btnEdit.type = 'button';
-          btnEdit.className = 'btn btn-sm';
-          btnEdit.textContent = '수정';
-          btnEdit.addEventListener('click', () => editLetter(item));
+    <script>
+        // ============================================================
+        // 1. 여기만 암호화된 편지 데이터로 교체하면 됩니다!
+        // ============================================================
+        const SITE_TITLE = "2026 연말 비밀 우체국";
+        const SITE_SUBTITLE = "트리에서 내 이름이 적힌 오너먼트를 찾아 비밀번호를 입력해 보세요.";
+        const ENCRYPTED_LETTERS = [];
 
-          const btnDel = document.createElement('button');
-          btnDel.type = 'button';
-          btnDel.className = 'btn btn-sm btn-danger';
-          btnDel.textContent = '삭제';
-          btnDel.addEventListener('click', () => deleteLetter(item.id));
-
-          right.appendChild(btnEdit);
-          right.appendChild(btnDel);
-          row.appendChild(left);
-          row.appendChild(right);
-          list.appendChild(row);
-        });
-      }
-
-      function editLetter(item) {
-        document.getElementById('editingId').value = item.id;
-        document.getElementById('inputRecipient').value = item.to;
-        document.getElementById('inputRecipientPw').value = item.pw;
-        document.getElementById('inputLetterText').value = item.msg;
-        chosenOrnament = item.type || 'ruby';
-        renderOrnamentPicker();
-        document.getElementById('btnSaveLetter').textContent = '💾 편지 수정 저장';
-        document.getElementById('btnCancelEdit').style.display = 'inline-flex';
-      }
-
-      function resetForm() {
-        document.getElementById('editingId').value = '';
-        document.getElementById('inputRecipient').value = '';
-        document.getElementById('inputRecipientPw').value = '';
-        document.getElementById('inputLetterText').value = '';
-        chosenOrnament = 'ruby';
-        renderOrnamentPicker();
-        document.getElementById('btnSaveLetter').textContent = '➕ 트리에 오너먼트 달기';
-        document.getElementById('btnCancelEdit').style.display = 'none';
-      }
-
-      document.getElementById('btnCancelEdit').addEventListener('click', resetForm);
-
-      document.getElementById('formLetterEditor').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const editId = document.getElementById('editingId').value;
-        const to = document.getElementById('inputRecipient').value.trim();
-        const pw = document.getElementById('inputRecipientPw').value.trim();
-        const msg = document.getElementById('inputLetterText').value.trim();
-
-        if (!to || !pw || !msg) return;
-
-        if (editId) {
-          const idx = appData.letters.findIndex((l) => l.id === editId);
-          if (idx !== -1) {
-            appData.letters[idx] = { id: editId, to, pw, type: chosenOrnament, msg };
-          }
-          notify('편지 내용이 수정되었습니다.');
-        } else {
-          appData.letters.push({
-            id: 'letter-' + Date.now(),
-            to,
-            pw,
-            type: chosenOrnament,
-            msg
-          });
-          currentPage = Math.floor((appData.letters.length - 1) / PAGE_SIZE);
-          notify(`'${to}'님의 오너먼트가 트리에 달렸습니다!`);
-        }
-
-        persistData();
-        resetForm();
-        renderAdminList();
-        renderTree();
-      });
-
-      function deleteLetter(id) {
-        appData.letters = appData.letters.filter((l) => l.id !== id);
-        persistData();
-        renderAdminList();
-        renderTree();
-        notify('편지가 삭제되었습니다.');
-      }
-
-      document.getElementById('formTreeSettings').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const title = document.getElementById('inputTreeTitle').value.trim();
-        const subtitle = document.getElementById('inputTreeSubtitle').value.trim();
-        const newPw = document.getElementById('inputNewAdminPw').value.trim();
-
-        if (title) appData.title = title;
-        if (subtitle) appData.subtitle = subtitle;
-        if (newPw) appData.adminPw = newPw;
-
-        persistData();
-        renderTree();
-        notify('트리 설정이 저장되었습니다.');
-      });
-
-      document.getElementById('btnCopyShareUrl').addEventListener('click', () => {
-        const payload = {
-          title: appData.title,
-          subtitle: appData.subtitle,
-          letters: appData.letters
+        // ============================================================
+        // 2. 오너먼트 디자인 & 트리 슬롯
+        // ============================================================
+        const ICONS = {
+            snow: `<svg viewBox="0 0 40 46" width="38" height="44"><line x1="20" y1="0" x2="20" y2="8" stroke="#d4af37" stroke-width="2"/><circle cx="20" cy="25" r="16" fill="#e0f2fe" stroke="#93c5fd" stroke-width="1.5"/><text x="20" y="31" text-anchor="middle" font-size="18" fill="#0369a1">❄</text></svg>`,
+            bell: `<svg viewBox="0 0 40 46" width="38" height="44"><line x1="20" y1="0" x2="20" y2="8" stroke="#d4af37" stroke-width="2"/><path d="M20 8 C11 8 8 18 7 30 L33 30 C32 18 29 8 20 8Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><circle cx="20" cy="34" r="3.5" fill="#b45309"/></svg>`,
+            ruby: `<svg viewBox="0 0 40 46" width="38" height="44"><line x1="20" y1="0" x2="20" y2="8" stroke="#d4af37" stroke-width="2"/><rect x="16" y="7" width="8" height="5" rx="1" fill="#eab308"/><circle cx="20" cy="27" r="15" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/><circle cx="14" cy="21" r="3.5" fill="rgba(255,255,255,0.35)"/></svg>`,
+            gift: `<svg viewBox="0 0 40 46" width="38" height="44"><line x1="20" y1="0" x2="20" y2="10" stroke="#d4af37" stroke-width="2"/><rect x="7" y="14" width="26" height="24" rx="3" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.5"/><rect x="18" y="14" width="4" height="24" fill="#fde047"/><rect x="7" y="23" width="26" height="4" fill="#fde047"/></svg>`,
+            wreath: `<svg viewBox="0 0 40 46" width="38" height="44"><line x1="20" y1="0" x2="20" y2="8" stroke="#d4af37" stroke-width="2"/><circle cx="20" cy="26" r="14" fill="none" stroke="#15803d" stroke-width="7"/><circle cx="20" cy="14" r="3" fill="#ef4444"/><circle cx="12" cy="30" r="2.2" fill="#fde047"/><circle cx="28" cy="30" r="2.2" fill="#fde047"/></svg>`,
+            star: `<svg viewBox="0 0 40 46" width="38" height="44"><line x1="20" y1="0" x2="20" y2="8" stroke="#d4af37" stroke-width="2"/><polygon points="20,9 24.5,20 36,21 27,29 29.5,40 20,34 10.5,40 13,29 4,21 15.5,20" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/></svg>`
         };
-        const encoded = encodePayload(payload);
-        const baseUrl = window.location.href.split('#')[0];
-        const shareUrl = `${baseUrl}#data=${encoded}`;
 
-        const box = document.getElementById('shareUrlBox');
-        box.value = shareUrl;
-        box.style.display = 'block';
+        const SLOTS = [
+            { top: '31%', left: '50%' }, { top: '42%', left: '38%' }, { top: '42%', left: '62%' },
+            { top: '54%', left: '30%' }, { top: '55%', left: '50%' }, { top: '54%', left: '70%' },
+            { top: '67%', left: '24%' }, { top: '68%', left: '41%' }, { top: '68%', left: '59%' },
+            { top: '67%', left: '76%' }, { top: '79%', left: '33%' }, { top: '79%', left: '67%' }
+        ];
+        const PER_PAGE = SLOTS.length;
 
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(shareUrl).then(() => {
-            notify('공유 링크가 복사되었습니다! 지인들에게 보내보세요.');
-          }).catch(() => fallbackCopy(box));
-        } else {
-          fallbackCopy(box);
+        let page = 0;
+        let selectedItem = null;
+
+        // ============================================================
+        // 3. Web Crypto API (AES-GCM + PBKDF2) 암호화 / 복호화
+        // ============================================================
+        const enc = new TextEncoder();
+        const dec = new TextDecoder();
+
+        function bufToB64(buf) {
+            const bytes = new Uint8Array(buf);
+            let s = '';
+            for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+            return btoa(s);
         }
-      });
-
-      function fallbackCopy(inputEl) {
-        inputEl.select();
-        inputEl.setSelectionRange(0, 99999);
-        try {
-          document.execCommand('copy');
-          notify('공유 링크가 복사되었습니다!');
-        } catch (err) {
-          notify('아래 입력창의 링크를 길게 눌러 복사해주세요.');
+        function b64ToBuf(b64) {
+            const s = atob(b64);
+            const bytes = new Uint8Array(s.length);
+            for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+            return bytes.buffer;
         }
-      }
-
-      document.getElementById('btnPrevPage').addEventListener('click', () => {
-        if (currentPage > 0) {
-          currentPage--;
-          renderTree();
+        async function deriveKey(password, saltBytes) {
+            const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+            return crypto.subtle.deriveKey(
+                { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+                keyMat,
+                { name: 'AES-GCM', length: 256 },
+                false,
+                ['encrypt', 'decrypt']
+            );
         }
-      });
-
-      document.getElementById('btnNextPage').addEventListener('click', () => {
-        const totalPages = Math.ceil(appData.letters.length / PAGE_SIZE);
-        if (currentPage < totalPages - 1) {
-          currentPage++;
-          renderTree();
+        async function encryptText(plainText, password) {
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const key = await deriveKey(password, salt);
+            const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plainText));
+            return { s: bufToB64(salt), i: bufToB64(iv), c: bufToB64(cipher) };
         }
-      });
+        async function decryptText(payload, password) {
+            const salt = new Uint8Array(b64ToBuf(payload.s));
+            const iv = new Uint8Array(b64ToBuf(payload.i));
+            const cipher = b64ToBuf(payload.c);
+            const key = await deriveKey(password, salt);
+            const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+            return dec.decode(plain);
+        }
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
+        // ============================================================
+        // 4. UI 렌더링
+        // ============================================================
+        document.getElementById('site-title').textContent = SITE_TITLE;
+        document.getElementById('site-subtitle').textContent = SITE_SUBTITLE;
 
-      loadAppData();
-      initAtmosphere();
-      renderTree();
-    })();
-  </script>
+        function escapeHtml(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(window._t);
+            window._t = setTimeout(() => t.style.display = 'none', 2600);
+        }
+        function openModal(id) {
+            document.getElementById(id).classList.add('open');
+        }
+        function closeAll() {
+            document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
+        }
+        document.querySelectorAll('.close-btn').forEach(b => b.addEventListener('click', closeAll));
+        document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => {
+            if (e.target === m) closeAll();
+        }));
+
+        function renderTree() {
+            const layer = document.getElementById('ornaments-layer');
+            const empty = document.getElementById('empty-notice');
+            const pag = document.getElementById('pagination');
+            layer.innerHTML = '';
+
+            if (ENCRYPTED_LETTERS.length === 0) {
+                empty.style.display = 'block';
+                pag.style.display = 'none';
+                return;
+            }
+            empty.style.display = 'none';
+
+            const totalPages = Math.ceil(ENCRYPTED_LETTERS.length / PER_PAGE);
+            if (page >= totalPages) page = totalPages - 1;
+            if (totalPages > 1) {
+                pag.style.display = 'flex';
+                document.getElementById('page-text').textContent = `${page + 1} / ${totalPages}`;
+                document.getElementById('btn-prev').disabled = page === 0;
+                document.getElementById('btn-next').disabled = page === totalPages - 1;
+            } else {
+                pag.style.display = 'none';
+            }
+
+            const slice = ENCRYPTED_LETTERS.slice(page * PER_PAGE, (page + 1) * PER_PAGE);
+            slice.forEach((item, idx) => {
+                const slot = SLOTS[idx];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ornament-btn';
+                btn.style.top = slot.top;
+                btn.style.left = slot.left;
+                btn.innerHTML = `
+                    <div class="ornament-icon">${ICONS[item.type] || ICONS.ruby}</div>
+                    <span class="gift-tag">${escapeHtml(item.to)}</span>
+                `;
+                btn.addEventListener('click', () => openPwModal(item));
+                layer.appendChild(btn);
+            });
+        }
+
+        document.getElementById('btn-prev').addEventListener('click', () => { if (page > 0) { page--; renderTree(); } });
+        document.getElementById('btn-next').addEventListener('click', () => {
+            if (page < Math.ceil(ENCRYPTED_LETTERS.length / PER_PAGE) - 1) { page++; renderTree(); }
+        });
+
+        // 이름 검색
+        document.getElementById('btn-search').addEventListener('click', () => {
+            document.getElementById('search-input').value = '';
+            renderSearch('');
+            openModal('modal-search');
+        });
+        document.getElementById('search-input').addEventListener('input', e => renderSearch(e.target.value.trim()));
+        function renderSearch(kw) {
+            const box = document.getElementById('search-results');
+            const list = kw ? ENCRYPTED_LETTERS.filter(x => x.to.toLowerCase().includes(kw.toLowerCase())) : ENCRYPTED_LETTERS;
+            if (list.length === 0) {
+                box.innerHTML = '<div style="font-size:13px; color:#94a3b8; text-align:center; padding:16px;">찾는 이름이 없습니다.</div>';
+                return;
+            }
+            box.innerHTML = '';
+            list.forEach(item => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'search-item';
+                b.innerHTML = `<span>To. ${escapeHtml(item.to)}</span><span style="font-size:12px; color:#fde68a;">열기</span>`;
+                b.addEventListener('click', () => { closeAll(); openPwModal(item); });
+                box.appendChild(b);
+            });
+        }
+
+        // 비밀번호 모달 & 복호화
+        function openPwModal(item) {
+            selectedItem = item;
+            document.getElementById('pw-to').textContent = item.to;
+            document.getElementById('pw-input').value = '';
+            document.getElementById('pw-error').style.display = 'none';
+            openModal('modal-pw');
+            setTimeout(() => document.getElementById('pw-input').focus(), 80);
+        }
+        document.getElementById('pw-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!selectedItem) return;
+            const pw = document.getElementById('pw-input').value.trim();
+            const card = document.getElementById('pw-card');
+            const err = document.getElementById('pw-error');
+            try {
+                const raw = await decryptText(selectedItem.data, pw);
+                const parsed = JSON.parse(raw);
+                closeAll();
+                document.getElementById('letter-to').textContent = selectedItem.to;
+                document.getElementById('letter-body').textContent = parsed.msg || '';
+                document.getElementById('letter-from').textContent = parsed.from ? `From. ${parsed.from}` : '';
+                openModal('modal-letter');
+            } catch {
+                err.style.display = 'block';
+                card.classList.remove('shake');
+                void card.offsetWidth;
+                card.classList.add('shake');
+            }
+        });
+
+        // 관리자 변환 도구
+        document.getElementById('btn-admin').addEventListener('click', () => openModal('modal-admin'));
+        document.getElementById('btn-encrypt').addEventListener('click', async () => {
+            const rawUrl = document.getElementById('migrate-input').value.trim();
+            const idx = rawUrl.indexOf('#data=');
+            if (idx === -1) {
+                showToast('#data= 가 포함된 전체 링크를 붙여넣어 주세요.');
+                return;
+            }
+            try {
+                const b64 = rawUrl.slice(idx + 6).replace(/-/g, '+').replace(/_/g, '/');
+                const bin = atob(b64);
+                const bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                const decoded = JSON.parse(dec.decode(bytes));
+                const list = decoded.letters || [];
+                const encrypted = [];
+                for (const l of list) {
+                    const pw = String(l.pw || '').trim();
+                    const payload = await encryptText(JSON.stringify({ msg: l.msg || '', from: l.from || '' }), pw);
+                    encrypted.push({ id: l.id, to: l.to, type: l.type || 'ruby', data: payload });
+                }
+                const out = `const ENCRYPTED_LETTERS = ${JSON.stringify(encrypted)};`;
+                document.getElementById('migrate-output').value = out;
+                showToast(`${encrypted.length}개 편지가 모두 AES 암호화되었습니다!`);
+            } catch (err) {
+                console.error(err);
+                showToast('링크 해석에 실패했습니다. 링크가 잘리지 않았는지 확인해 주세요.');
+            }
+        });
+        document.getElementById('btn-copy-code').addEventListener('click', async () => {
+            const txt = document.getElementById('migrate-output').value;
+            if (!txt) return showToast('먼저 암호화 코드를 생성해 주세요.');
+            await navigator.clipboard.writeText(txt);
+            showToast('암호화 코드가 복사되었습니다!');
+        });
+
+        // 가벼운 눈송이 캔버스
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let w = canvas.width = window.innerWidth;
+        let h = canvas.height = window.innerHeight;
+        window.addEventListener('resize', () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
+        const flakes = Array.from({ length: 45 }, () => ({
+            x: Math.random() * w, y: Math.random() * h,
+            r: Math.random() * 2 + 0.8, vy: Math.random() * 0.7 + 0.3,
+            vx: Math.random() * 0.4 - 0.2, o: Math.random() * 0.5 + 0.2
+        }));
+        function snow() {
+            ctx.clearRect(0, 0, w, h);
+            for (const f of flakes) {
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,${f.o})`;
+                ctx.fill();
+                f.y += f.vy; f.x += f.vx;
+                if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+                if (f.x > w) f.x = 0; if (f.x < 0) f.x = w;
+            }
+            requestAnimationFrame(snow);
+        }
+        snow();
+        renderTree();
+    </script>
 </body>
 </html>
