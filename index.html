@@ -525,7 +525,19 @@
             <div id="letter-from" class="letter-footer serif"></div>
         </div>
     </div>
-
+<!-- 관리자 비밀번호 모달 -->
+<div id="modal-admin-pw" class="modal-bg">
+    <div id="admin-pw-card" class="modal-card" style="text-align:center;">
+        <button class="close-btn" type="button">×</button>
+        <h2 class="serif" style="font-size:19px; color:#fde68a; margin-bottom:8px;">관리자 확인</h2>
+        <p style="font-size:12px; color:#94a3b8; margin-bottom:14px;">편지 관리 비밀번호를 입력하세요.</p>
+        <form id="admin-pw-form">
+            <input id="admin-pw-input" class="input" type="password" placeholder="관리자 비밀번호" style="text-align:center; letter-spacing:2px; margin-bottom:12px;" required>
+            <button class="btn btn-gold" type="submit" style="width:100%;">관리 창 열기</button>
+            <p id="admin-pw-error" class="error-text">비밀번호가 일치하지 않습니다.</p>
+        </form>
+    </div>
+</div>
     <!-- 편지 관리 모달 -->
     <div id="modal-admin" class="modal-bg">
         <div class="modal-card wide">
