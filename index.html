@@ -119,13 +119,13 @@
             overflow: visible;
         }
         .top-star {
-            transform-origin: 200px 46px;
+            transform-origin: 0 0;
             filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.85));
             animation: starPulse 3s infinite alternate ease-in-out;
         }
         @keyframes starPulse {
-            from { transform: scale(1); }
-            to { transform: scale(1.07); }
+            from { transform: translate(200px, 46px) scale(1); }
+            to { transform: translate(200px, 46px) scale(1.07); }
         }
         .warm-light {
             animation: lightBlink 2.6s infinite alternate ease-in-out;
